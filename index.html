@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie viele Absolventen soll eine Strategieberatung 2027 einstellen?</title>
+<meta name="description" content="Ein Modell für die Vorstandsrunde einer Beratung: Welche Annahme über KI, Nachfrage und Preise ändert die Zahl der Einstellungen wirklich?">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Wie viele Absolventen soll eine Strategieberatung 2027 einstellen?">
+<meta property="og:description" content="Raute oder Pyramide, durchgerechnet für 1.000 Beraterinnen und Berater. Die Nachfrage zählt mehr als KI.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#modell">Zum Modell</a>
+
+<header class="top wrap">
+  <h1>Wie viele Absolventen soll eine Strategie&shy;beratung 2027 einstellen?</h1>
+  <div class="lead">
+    <p>45 Prozent der deutschen Beratungen erwarten, dass aus ihrer Pyramide in fünf Jahren eine Raute wird, mit wenig Einsteigern und breiter Mitte. <a href="#q-bdu-klima">BDU, April 2026</a>. Capgemini-Chef Aiman Ezzat glaubt zwar auch, dass sich die Pyramide ändert, aber nicht an eine Raute ohne Juniors. <a href="#q-ezzat">CNBC-TV18, September 2026</a>.</p>
+    <p>Dieses Modell rechnet es für 1.000 Beraterinnen und Berater durch. Wächst das Geschäft weiter wie bisher und fällt durch KI ein Viertel der Einstiegsarbeit weg, lohnen sich <strong><span data-fact="bestPct">82</span> Prozent</strong> der heutigen Einstellungen. Ob es mehr oder weniger sein sollten, hängt stärker an der Nachfrage als an KI.</p>
+  </div>
+</header>
+
+<section class="stage" id="modell" aria-labelledby="h-modell">
+  <div class="wrap stage-grid">
+    <div class="people">
+      <h2 id="h-modell">So sieht die Einheit <output id="yearOut">2027</output> aus</h2>
+      <p class="shape-line" id="shapeLine" aria-live="polite"></p>
+      <div id="dots"></div>
+      <div class="years">
+        <button type="button" id="play" class="btn-stage">Jahre abspielen</button>
+        <label for="year" class="vh">Jahr</label>
+        <input type="range" id="year" min="2027" max="2034" step="1" value="2027">
+      </div>
+      <p class="legend"><span><span class="key key-new"></span>Jahrgänge 2027 bis 2029</span> <span><span class="key key-old"></span>alle anderen</span> <span>Ein Punkt sind fünf Personen.</span></p>
+    </div>
+    <div class="decision">
+      <h2>Die Entscheidung</h2>
+      <label for="hire">Einstellungen 2027 bis 2029, gemessen am heutigen Jahrgang</label>
+      <p class="big"><output id="hireOut">82 %</output></p>
+      <input type="range" id="hire" min="0" max="150" step="1" value="82">
+      <p id="hireHeads"></p>
+      <button type="button" id="useBest" class="btn-stage">Beste Zahl einstellen</button>
+      <dl class="effects">
+        <div><dt>Abstand zur besten Zahl bis 2034</dt><dd id="eLoss"></dd></div>
+        <div><dt>Praktisch gleich gut</dt><dd id="eBand"></dd></div>
+        <div><dt>Ohne Projekt im Jahr 2029</dt><dd id="eBench"></dd></div>
+        <div><dt>Am Markt zu suchen bis 2034</dt><dd id="eLateral"></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="wrap" id="annahmen" aria-labelledby="h-ann">
+  <h2 id="h-ann">Über welche Annahme sich der Streit lohnt</h2>
+  <p class="intro">Der Balken zeigt, wie weit sich die beste Zahl bewegt, wenn nur diese eine Annahme vom unteren zum oberen Wert wandert. Stellt eure eigene Sicht ein, alles andere rechnet mit.</p>
+  <div class="beliefs" id="beliefs"></div>
+  <div class="axis" aria-hidden="true"><span>0 %</span><span>50 %</span><span>100 % von heute</span></div>
+  <p class="finding">Im Standardfall ändern Vertragsform und Preise das Ergebnis der Einheit kräftig, die Zahl der Einstellungen aber nicht. Fällt der Tagessatz für Einstiegsarbeit um 30 Prozent, sinkt der Deckungsbeitrag bis 2034 von <span data-fact="marginBase">408</span> auf <span data-fact="marginPrice">191</span> Millionen Euro. Die beste Zahl bleibt bei <span data-fact="bestPct">82</span> Prozent, denn auch günstiger verkaufte Einstiegsarbeit deckt noch ihre Kosten, und die Einsteiger von heute fehlen sonst später als Manager. Ich hatte vorher das Gegenteil vermutet.</p>
+  <p class="finding">Es gibt eine Ausnahme. Schrumpft die Nachfrage und fällt zugleich viel Einstiegsarbeit weg, verschieben Rabatte die beste Zahl um bis zu <span data-fact="contractMax">24</span> Prozentpunkte. Dann gehört die Preisfrage mit in die Runde.</p>
+  <button type="button" id="resetBeliefs" class="btn">Annahmen zurücksetzen</button>
+</section>
+
+<section class="wrap" id="runde" aria-labelledby="h-runde">
+  <h2 id="h-runde">Wenn die Runde sich nicht einig ist</h2>
+  <p class="intro">Jedes Feld zeigt die beste Zahl für eine Kombination aus Nachfrage und KI. Jede Stimme klickt vor dem Termin das Feld an, an das sie glaubt. Das Modell sucht dann die Einstellung, bei der die Stimme mit dem größten Nachteil am wenigsten verliert.</p>
+  <div class="round-grid">
+    <div class="map-box">
+      <p class="map-x" id="mapX">Wachstum der Projektarbeit pro Jahr</p>
+      <table class="map" id="map" aria-describedby="mapNote"></table>
+      <p class="note" id="mapNote">Zahlen in Prozent des heutigen Jahrgangs. Mit Raute markiert sind Felder, in denen die Einheit 2031 mehr Leute in der Mitte hat als im Einstieg.</p>
+    </div>
+    <div class="voices">
+      <h3>Gemeinsame Zahl</h3>
+      <p class="big ink"><output id="commonOut"></output></p>
+      <p id="commonText"></p>
+      <ul id="voiceList"></ul>
+      <button type="button" id="useCommon" class="btn">In die Vorlage übernehmen</button>
+      <button type="button" id="clearVoices" class="btn">Alle Stimmen entfernen</button>
+      <p class="note">Die drei Stimmen am Anfang sind Beispiele.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="rauten" aria-labelledby="h-rauten">
+  <h2 id="h-rauten">Zwei Rauten, die nicht dasselbe bedeuten</h2>
+  <div class="two">
+    <figure>
+      <div id="shapesSlump" class="shapes"></div>
+      <figcaption><strong>Die Raute aus der Flaute.</strong> Die Nachfrage schrumpft um 3 Prozent im Jahr, KI ändert nichts. Die Einheit stellt nur noch <span data-fact="slumpBest">37</span> Prozent ein, und aus der Pyramide wird 2028 und 2029 eine Raute. Die Einstiegsarbeit ist aber noch da. 2030 braucht die Einheit <span data-fact="slumpCatchup">376</span> Einsteiger auf einmal, heute sind es <span data-fact="cohort">245</span>.</figcaption>
+    </figure>
+    <figure>
+      <div id="shapesAi" class="shapes"></div>
+      <figcaption><strong>Die Raute durch KI.</strong> Die Nachfrage wächst um 5 Prozent, aber 65 Prozent der Einstiegsarbeit fallen weg. Diese Raute bleibt. Im Standardfall entsteht sie erst, wenn mindestens <span data-fact="diamondAi">53</span> Prozent der Einstiegsarbeit wegfallen. Bei 65 Prozent lohnen sich trotzdem noch <span data-fact="aiBest">54</span> Prozent der heutigen Einstellungen.</figcaption>
+    </figure>
+  </div>
+  <p class="finding">Von außen sehen beide gleich aus. Wer 2029 auf ein Organigramm schaut, kann einen Einstellungsstopp für ein neues Geschäftsmodell halten.</p>
+</section>
+
+<section class="wrap" id="vorlage" aria-labelledby="h-vorlage">
+  <div class="memo-head">
+    <h2 id="h-vorlage" tabindex="-1">Die Vorlage für die Sitzung</h2>
+    <div class="memo-actions">
+      <button type="button" id="print" class="btn">Vorlage drucken</button>
+      <button type="button" id="share" class="btn">Link zu diesem Stand kopieren</button>
+      <a class="btn" href="downloads/raute-oder-pyramide.xlsx" download>Excel mit Formeln laden</a>
+    </div>
+  </div>
+  <p class="intro">Der Text folgt den Reglern oben.</p>
+  <article class="memo" id="memo" aria-live="off"></article>
+</section>
+
+<section class="wrap" id="zahlen" aria-labelledby="h-zahlen">
+  <h2 id="h-zahlen">Mit eigenen Zahlen rechnen</h2>
+  <p class="intro">Die Werte je Stufe lassen sich überschreiben. Sie bleiben in diesem Browserfenster und werden nirgends gespeichert oder verschickt. Auch der kopierte Link enthält sie nicht.</p>
+  <div class="scroll"><table class="own" id="own"></table></div>
+  <p class="own-extra"><label for="startGrowth">So stark ist die Einheit bisher pro Jahr gewachsen</label> <span class="unit"><input type="number" id="startGrowth" min="-5" max="20" step="1" value="5" inputmode="decimal"> %</span></p>
+  <button type="button" id="resetOwn" class="btn">Werte zurücksetzen</button>
+  <details>
+    <summary>Zahlen je Jahr</summary>
+    <div class="scroll"><table class="years-table" id="yearsTable"></table></div>
+  </details>
+</section>
+
+<section class="wrap text" id="grenzen" aria-labelledby="h-grenzen">
+  <h2 id="h-grenzen">Was das Modell weglässt</h2>
+  <p>Die <span data-fact="bestPct">82</span> Prozent sind ein Rechenbeispiel. Interne Zahlen von Capgemini Invent kenne ich nicht. Belastbarer ist die Reihenfolge der Annahmen. Ich habe sie mit neun anderen Grundeinstellungen geprüft, etwa kürzeren Beförderungszeiten, höheren Tagessätzen und mehr Fluktuation. In acht davon bewegt die Nachfrage die beste Zahl stärker als KI. In einer ist es umgekehrt, nämlich wenn die Einheit bisher gar nicht gewachsen ist.</p>
+  <ul>
+    <li>Kollegen an anderen Standorten kommen nicht vor. Wer Einstiegsarbeit dorthin gibt, kann das im KI-Regler mitzählen.</li>
+    <li>Freie Beraterinnen und Berater, Teilzeit und Kosten für KI-Werkzeuge fehlen.</li>
+    <li>Das Modell nimmt an, dass Einsteiger mit weniger Routinearbeit genauso gut Manager werden. Das ist offen.</li>
+    <li>Nach 2029 stellt die Einheit jedes Jahr so viele Einsteiger ein, wie Arbeit da ist. In Wirklichkeit plant man weiter voraus.</li>
+  </ul>
+  <h3>Noch nicht geprüft</h3>
+  <p>Niemand aus einer Beratung hat das Modell bisher benutzt. Als Erstes würde ich drei Dinge klären: ob die Stufen und Verweildauern zur Einheit passen, ob ein Gremium seine Annahmen vorher überhaupt einzeln abgeben will, und ob es Projektdaten gibt, aus denen man den KI-Anteil messen kann.</p>
+  <h3>Was es schon gibt</h3>
+  <p>Dass ein Einstellungsstopp aus der Pyramide vorübergehend eine Raute macht, zeigt ein Forschungspapier zur NBER-Konferenz vom April 2026 theoretisch. <a href="#q-nber">Quelle</a>. Es gibt Excel-Vorlagen für die Beratungspyramide, Formeln für die spätere Managerlücke und Planungssoftware wie Orgvue, mit der Capgemini selbst arbeitet. Gefunden habe ich kein Werkzeug, das für diese eine Entscheidung aus öffentlichen Zahlen zeigt, welche Annahme sie kippt, und daraus eine gemeinsame Zahl für mehrere Stimmen macht.</p>
+</section>
+
+<section class="wrap" id="quellen" aria-labelledby="h-quellen">
+  <h2 id="h-quellen">Woher die Zahlen kommen</h2>
+  <div class="scroll"><table class="sources" id="sources"></table></div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Unabhängige Arbeitsprobe von Julius Petersen, Masterstudent an der Nova SBE in Lissabon. <a href="https://www.linkedin.com/in/julius-petersen-is">LinkedIn</a>. Kein Produkt von Capgemini und nicht mit Capgemini abgestimmt.</p>
+  <p>Frage, Annahmen und Auswahl der Ergebnisse stammen von mir. Recherche, Code und Tests habe ich mit Claude Code gemacht. Abruf der Quellen am 30. Dezember 2026.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
