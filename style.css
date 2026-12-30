@@ -20,6 +20,7 @@ h1 { font-size: clamp(2.1rem, 5.6vw, 4.1rem); line-height: 1.04; font-weight: 76
 .lead { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px 48px; max-width: 980px; }
 .lead p { margin: 0; }
 .lead strong { font-weight: 700; }
+.byline { margin: 26px 0 0; font-size: .95rem; color: var(--ink-2); }
 h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.15; font-weight: 700; font-stretch: 108%; letter-spacing: -.01em; margin: 0 0 14px; text-wrap: balance; }
 h3 { font-size: 1.1rem; margin: 28px 0 6px; font-weight: 700; }
 main > section { padding: 72px 0 0; }
