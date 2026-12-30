@@ -1,26 +1,30 @@
 # Produktnotizen
 
 ## Problem
-45 Prozent der deutschen Beratungen erwarten in fünf Jahren eine Raute statt einer Pyramide (BDU, April 2026). Die Einstellungszahl für 2027 muss trotzdem jetzt feststehen. In der Runde vermischen sich dabei drei Fragen, nämlich wie viel Arbeit kommt, wie viel davon KI übernimmt und wie abgerechnet wird.
+In einer Umfrage des BDU sagen 32 Prozent der Beratungen, sie seien heute eine Raute. In fünf Jahren erwarten das 45 Prozent (April 2026). Die Einstellungszahl für 2027 muss trotzdem jetzt feststehen. In der Runde vermischen sich dabei zwei Fragen, nämlich wie die Firma 2031 aussieht und wie viele Leute sie 2027 braucht.
 
 ## Für wen
-Ein CEO Office, das die Vorlage für die Geschäftsleitung schreibt. Jede Stimme gibt vor dem Termin ihre Einschätzung ab. Im Termin geht es dann um die Annahme, die den Unterschied macht.
+Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt die Einschätzungen vor der Sitzung ab. Im Termin geht es dann um die Annahme, die den Unterschied macht.
 
 ## Entscheidungen
-- **Eine Entscheidung statt Personalplanung.** Planungssoftware gibt es, auch bei Capgemini. Hier geht es nur um die Jahrgänge 2027 bis 2029.
+- **Nur die Zahl für 2027.** Planungssoftware für das ganze Personal gibt es, auch bei Capgemini. Ab 2028 stellt das Modell so viele Einsteiger ein, wie Arbeit da ist. Eine Suche über drei Jahre zugleich ergab für 2027 dieselbe Zahl.
 - **Rechnen bis 2034.** Wer 2027 anfängt, wird 2033 Manager. Ein kürzerer Zeitraum würde die spätere Lücke verstecken.
 - **Raute nach BDU.** In der Mitte arbeiten mehr Leute als im Einstieg.
-- **Gemeinsame Zahl.** Gewählt wird die Zahl, bei der die am stärksten betroffene Einschätzung am wenigsten verliert. Ein Durchschnitt würde verstecken, wie teuer ein Irrtum für einzelne ist.
-- **Höchstens sechs Stimmen.** Das reicht für eine Geschäftsleitung, und die Karte bleibt lesbar.
+- **KI mit zwei Werten.** 2027 und 2031 getrennt, weil nur der erste die Zahl stark bewegt.
+- **Gemeinsame Zahl.** Gewählt wird die Zahl, mit der die Einheit im ungünstigsten Fall am wenigsten verliert. Ein Durchschnitt würde verstecken, wie teuer ein Irrtum sein kann.
+- **Beispiele bleiben aus der Vorlage.** Die drei Einschätzungen am Anfang sind erfunden und erscheinen dort erst, wenn jemand sie ändert oder übernimmt.
 
 ## Was ich korrigiert habe
-- Vermutet hatte ich, dass die Vertragsform wichtiger ist als KI. Im Standardfall ändert sie die Zahl der Einstellungen gar nicht. Nur bei schrumpfender Nachfrage und viel KI bewegt sie die Zahl um bis zu 24 Punkte.
+- Die erste Fassung stellte ab 2030 Einsteiger für Arbeit ein, die überzählige Senior Consultants schon machten. Dadurch schien die Nachfrage wichtiger zu sein als KI. Eine Prüfung hat das gefunden. Jetzt gibt es dafür einen eigenen Test.
+- Die erste Fassung legte 2027 bis 2029 auf eine Zahl fest, obwohl die Überschrift nur nach 2027 fragt.
+- Vermutet hatte ich, dass die Vertragsform wichtig ist. Sie ändert die Zahl der Einstellungen gar nicht.
 - Zuerst wollte ich Stellenanzeigen auswerten. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
 
 ## Bekannte Schwächen
-- Die Reihenfolge Nachfrage vor KI hängt an den gewählten Spannen von 0 bis 10 und 10 bis 50 Prozent. War die Einheit bisher gar nicht gewachsen, dreht sie sich um.
-- Bei viel KI und wenig Nachfrage springt die Karte an einzelnen Stellen. Dort fehlen später Senior Consultants, und die beste Zahl steigt wieder leicht.
-- Keine anderen Standorte, keine freien Beraterinnen und Berater, keine Kosten für KI-Werkzeuge.
+- Das Ergebnis hängt daran, dass die Einheit jedes Jahr neu entscheiden darf und 2028 genug Absolventen findet.
+- Fallen schon 2028 mehr als 68 Prozent der Einstiegsarbeit weg, zählt der Streit um KI doch schon für 2027.
+- Bei starkem Wachstum gibt es manchmal zwei fast gleich gute Zahlen. Die Suche prüft deshalb erst grob den ganzen Bereich.
+- Keine anderen Standorte, keine freien Beraterinnen und Berater, keine Kosten für KI-Werkzeuge, keine Abzinsung.
 
 ## Noch nicht geprüft
 Niemand aus einer Beratung hat das Modell bisher benutzt. Offen ist, ob Stufen und Verweildauern passen, ob ein Gremium seine Annahmen einzeln abgeben will und ob Projektdaten den KI-Anteil messbar machen.

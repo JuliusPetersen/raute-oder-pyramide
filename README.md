@@ -1,15 +1,15 @@
 # Raute oder Pyramide
 
-Wie viele Absolventen soll eine Strategieberatung 2027 einstellen, wenn ein Teil der Einstiegsarbeit durch KI wegfällt?
+Wie viele Absolventen soll eine Strategieberatung 2027 einstellen, wenn niemand weiß, wie viel Einstiegsarbeit KI bis 2031 übernimmt?
 
-Eine Seite für die Vorstandsrunde einer Beratung. Sie rechnet die Frage für 1.000 Beraterinnen und Berater durch, zeigt, welche Annahme die Antwort wirklich ändert, und macht aus mehreren Einschätzungen eine gemeinsame Zahl. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
+Eine Seite für das Executive Committee einer Beratung und das CEO Office, das die Sitzung vorbereitet. Sie rechnet die Frage für 1.000 Beraterinnen und Berater durch, zeigt, welche Annahmen die Zahl bewegen, macht aus mehreren Einschätzungen eine gemeinsame Zahl und schreibt die Vorlage für die Sitzung. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
 
 ## Was herauskommt
 
-- Im Standardfall lohnen sich 82 Prozent der heutigen Einstellungen. Zwischen 76 und 86 Prozent macht es kaum einen Unterschied.
-- Die Nachfrage bewegt diese Zahl um 44 Prozentpunkte, KI um 29.
-- Festpreise und Tagessätze ändern den Deckungsbeitrag stark, die Zahl der Einstellungen im Standardfall nicht. Vermutet hatte ich das Gegenteil.
-- Ein Einstellungsstopp in der Flaute macht aus der Pyramide für zwei Jahre eine Raute. Eine dauerhafte Raute entsteht im Standardfall erst, wenn 53 Prozent der Einstiegsarbeit wegfallen.
+- Im Standardfall sind 90 Prozent der heutigen Einstellungen die beste Zahl für 2027. Zwischen 81 und 94 Prozent macht es höchstens eine Million Euro bis 2034 aus.
+- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, verschiebt diese Zahl um 9 Prozentpunkte. Der Streit um Raute oder Pyramide kann also warten.
+- Nachfrage, Fluktuation und KI im Jahr 2027 verschieben sie um 26 bis 33 Punkte. Was Nachfrage und Fluktuation ab 2028 machen, ändert sie nicht.
+- Teuer wird es, wenn die Zahl für drei Jahre feststeht. Kommt die Raute doch, kostet das 21 Millionen Euro, mit jährlicher Entscheidung 1,6.
 
 Alles beruht auf öffentlichen Durchschnittswerten und eigenen Annahmen. Welche Zahl was ist, steht auf der Seite in der Quellentabelle.
 
@@ -20,9 +20,9 @@ Alles beruht auf öffentlichen Durchschnittswerten und eigenen Annahmen. Welche 
 | `public/model.js` | Rechenmodell, läuft im Browser und in Node |
 | `public/app.js` | Bedienung und Darstellung |
 | `public/sources.js` | jede Annahme mit Quelle oder dem Hinweis, dass sie geschätzt ist |
-| `public/downloads/raute-oder-pyramide.xlsx` | dieselbe Rechnung mit 3.065 lebenden Formeln |
-| `scripts/facts.mjs` | rechnet jede Zahl aus dem Fließtext nach |
-| `docs/PRODUKTNOTIZEN.md` | Entscheidungen, Grenzen, offene Fragen |
+| `public/downloads/raute-oder-pyramide.xlsx` | dieselbe Rechnung mit 3.071 lebenden Formeln |
+| `scripts/facts.mjs` | rechnet jede Zahl aus dem Fließtext nach, `fill_facts.mjs` trägt sie ein |
+| `docs/PRODUKTNOTIZEN.md` | Entscheidungen, Fehler, Grenzen, offene Fragen |
 
 ## Starten und testen
 

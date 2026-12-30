@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { facts, robust, slumpInfo, swing } from "../scripts/facts.mjs";
-import { DEFAULTS } from "../public/model.js";
+import { facts, swing, table } from "../scripts/facts.mjs";
+import { DEFAULTS, SPANS, best, isDiamond, simulate } from "../public/model.js";
 import { SOURCES } from "../public/sources.js";
 const root = new URL("../public/", import.meta.url), read = (f) => readFileSync(new URL(f, root), "utf8");
 const html = read("index.html"), js = read("app.js"), css = read("style.css");
@@ -14,20 +14,27 @@ test("jede markierte Zahl im Text stimmt mit dem Modell überein", () => {
   assert.deepEqual([...new Set(found.map((f) => f[1]))].sort(), Object.keys(facts).sort());
 });
 
-test("die Raute aus der Flaute gibt es nur 2028 und 2029", () => {
-  assert.deepEqual(slumpInfo.diamond, [false, true, true, false, false, false, false, false]);
+test("die Raute von 2031 verschiebt die Zahl für 2027 in keiner Grundeinstellung stark", () => {
+  const rows = Object.values(table);
+  assert.equal(rows.length, 10); assert.match(html, /zehn anderen Grundeinstellungen/);
+  for (const x of rows) assert.ok(x.ai31 < Math.min(x.growth, x.leave), JSON.stringify(x));
+  assert.equal(rows.filter((x) => x.ai27 > x.ai31).length, 9); assert.match(html, /KI im Jahr 2027 zählt in neun davon/);
+  assert.ok(swing("ai31") < 10 && swing("fixedPrice") === 0 && ["growth", "leave", "ai27"].every((k) => swing(k) > 20));
 });
 
-test("in acht von neun Grundeinstellungen zählt die Nachfrage mehr als KI", () => {
-  const demandFirst = Object.values(robust).filter((o) => { const [d, k] = swing(o); return d > k; });
-  assert.equal(Object.keys(robust).length, 9); assert.equal(demandFirst.length, 8);
-  const [d, k] = swing({ startGrowth: 0 }); assert.ok(d < k);
-  assert.match(html, /neun anderen Grundeinstellungen/); assert.match(html, /In acht davon/);
+test("Nachfrage und Fluktuation ab 2028 ändern die Zahl für 2027 nicht", () => {
+  assert.equal(facts.laterPct, facts.bestPct);
+});
+
+test("die beiden Zukünfte sehen so aus, wie es darunter steht", () => {
+  const shapes = (ai31) => { const p = { ...DEFAULTS, ai31 }; return simulate(p, best(p).hire).map((r) => isDiamond(r.shape)); };
+  assert.ok(shapes(0.1).every((x) => !x)); assert.deepEqual(shapes(0.65), [false, false, false, true, true, true, true, true]);
 });
 
 test("die Quellentabelle nennt die Werte aus dem Modell", () => {
   const v = Object.fromEntries(SOURCES.map((s) => [s.name, s.value.replaceAll("\u00a0", " ")]));
-  assert.ok(v["Nachfrage"].startsWith(`${DEFAULTS.growth * 100} %`)); assert.ok(v["KI"].startsWith(`${DEFAULTS.ai * 100} %`)); assert.ok(v["Festpreise"].startsWith(`${DEFAULTS.fixedPrice * 100} %`));
+  assert.ok(v["Nachfrage"].startsWith(`${DEFAULTS.growth * 100} %`)); assert.ok(v["KI im Jahr 2027"].startsWith(`${DEFAULTS.ai27 * 100} %`)); assert.ok(v["KI bis 2031"].startsWith(`${DEFAULTS.ai31 * 100} %`));
+  for (const [name, key] of [["Nachfrage", "growth"], ["Fluktuation ab 2027", "leave"], ["KI im Jahr 2027", "ai27"], ["KI bis 2031", "ai31"], ["Festpreise", "fixedPrice"]]) assert.ok(v[name].endsWith(`Spanne ${SPANS[key][0]} bis ${SPANS[key][1]} %`), name); assert.ok(v["Festpreise"].startsWith(`${DEFAULTS.fixedPrice * 100} %`));
   assert.equal(v["Vergütung"], "69, 89, 108, 144 und 203 Tsd. €"); assert.deepEqual(DEFAULTS.pay, [69, 89, 108, 144, 203]);
   assert.equal(v["Zeit bis zur nächsten Stufe"], "3, 3, 3 und 4 Jahre"); assert.deepEqual(DEFAULTS.stay, [3, 3, 3, 4]);
   for (const s of SOURCES) { assert.ok(s.kind); if (!s.links) assert.match(s.kind, /Annahme|Berechnet/); }

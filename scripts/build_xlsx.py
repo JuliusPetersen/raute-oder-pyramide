@@ -24,13 +24,15 @@ JAHRE, STAY = D["years"], D["stay"]
 # Annahmen: Schlüssel, Text, Format, Herkunft
 SKALAR = [
     ("growth", "Nachfrage, Wachstum der Projektarbeit pro Jahr", "pct", "Annahme. Lünendonk erwartet für Managementberatungen 7,2 % in 2027, der BDU meldet 0,5 % für 2025."),
-    ("ai", "KI, Einstiegsarbeit, die bis 2031 wegfällt", "pct", "Annahme, angelehnt an die Studie der Hochschule München von 2026."),
+    ("leave", "Fluktuation ab 2027 gegenüber heute", "pct", "Annahme. 2023 lag sie im Konzern in den unteren Stufen rund 15 % höher als 2025."),
+    ("ai27", "KI, Einstiegsarbeit, die schon 2027 wegfällt", "pct", "Annahme."),
+    ("ai31", "KI, Einstiegsarbeit, die bis 2031 wegfällt", "pct", "Annahme, angelehnt an die Studie der Hochschule München von 2026."),
     ("hireable", "Lücken ab Senior Consultant, die am Markt zu füllen sind", "pct", "Annahme."),
     ("juniorPrice", "Tagessatz für Einstiegsarbeit gegenüber heute", "pct", "Annahme."),
     ("fixedPrice", "Festpreise, Anteil am Umsatz", "pct", "Konzernwert. Rund 35 % wurden 2025 nach Zeit abgerechnet, sagt der Capgemini-Chef."),
     ("passOn", "Rabatt, Anteil der Ersparnis für Kunden bei Festpreisen", "pct", "Annahme."),
     ("aiSenior", "Wirkung von KI bei Senior Consultants gegenüber dem Einstieg", "pct", "Annahme."),
-    ("aiRamp", "Jahre bis zur vollen Wirkung von KI", "int", "Annahme."),
+    ("ramp", "Jahre von 2027 bis zum vollen Wegfall", "int", "Annahme."),
     ("startGrowth", "Bisheriges Wachstum der Einheit pro Jahr", "pct", "Annahme. Daraus ergibt sich die heutige Form."),
     ("total", "Größe der Einheit in Personen", "int", "Rechengröße."),
     ("payroll", "Arbeitgeberanteile als Faktor", "fak", "Annahme."),
@@ -63,7 +65,7 @@ class Mappe:
         grund = {"font_name": "Arial", "font_size": 10, "valign": "top"}
         F = {k: wb.add_format({**grund, **v}) for k, v in {
             "text": {"text_wrap": True}, "klein": {"text_wrap": True, "font_color": "#58527C"}, "titel": {"bold": True, "font_size": 14}, "kopf": {"bold": True, "bottom": 1, "text_wrap": True}, "fett": {"bold": True},
-            "zahl": {"num_format": "#,##0"}, "zahl1": {"num_format": "#,##0.0"}, "proz": {"num_format": "0%"}, "jahr": {"bold": True, "bottom": 1, "num_format": "0"}, "dez": {"num_format": "0.000"}, "summe": {"num_format": "#,##0", "bold": True},
+            "zahl": {"num_format": "#,##0"}, "zahl1": {"num_format": "#,##0.0"}, "proz": {"num_format": "0%"}, "proz1": {"num_format": "0.0%"}, "jahr": {"bold": True, "bottom": 1, "num_format": "0"}, "dez": {"num_format": "0.000"}, "summe": {"num_format": "#,##0", "bold": True},
             **{f"ein_{k}": {"num_format": n, "bg_color": "#FDF0D8", "border": 1, "border_color": "#D9C08E"} for k, n in {"pct": "0%", "pct1": "0.0%", "int": "#,##0", "fak": "0.00"}.items()},
         }.items()}
         for name, zellen in self.zellen.items():
@@ -114,6 +116,11 @@ for i, (key, text, fmt) in enumerate(TABELLE, r + 1):
         m.setze("Annahmen", i, 1 + l, D[key][l], "ein_" + fmt)
         A[key, l] = f"Annahmen!${xl_col_to_name(1 + l)}${i + 1}"
 i = r + 1 + len(TABELLE)
+m.setze("Annahmen", i, 0, "Fluktuation ab 2027")
+for l in range(5):
+    m.setze("Annahmen", i, 1 + l, f"=MIN(1,{A['attrition', l]}*{A['leave']})", "proz1")
+    A["geht", l] = f"Annahmen!${xl_col_to_name(1 + l)}${i + 1}"
+i += 1
 m.setze("Annahmen", i, 0, "Umsatz je voll beschäftigter Person in Tsd. €")
 for l in range(5):
     preis = f"*{A['juniorPrice']}" if l == 0 else ""
@@ -140,9 +147,9 @@ for j, (l, k) in enumerate(zellen):
     A["start", l, k] = f"Annahmen!$C${z + 1}"
 
 
-def block(blatt, oben, hire, titel):
+def block(blatt, start, hire, titel):
     """Ein vollständiger Lauf 2027 bis 2034 für eine Einstellungszahl. Gibt die Zeilen der Ergebnisse zurück."""
-    z, zeile = {}, oben
+    z, zeile = {}, start
     m.setze(blatt, zeile, 0, titel, "fett"); m.setze(blatt, zeile, 1, hire, "proz")
     hz = xl_rowcol_to_cell(zeile, 1, True, True)
     zeile += 1
@@ -162,27 +169,26 @@ def block(blatt, oben, hire, titel):
         c = 1 + t
         R = lambda n, cc=c: xl_rowcol_to_cell(z[n], cc)
         S = lambda n, f: m.setze(blatt, z[n], c, "=" + f, fmt[n])
-        S("vol", f"(1+{A['growth']})^{t}")
-        S("ki", f"{A['ai']}*MIN(1,{t + 1}/{A['aiRamp']})")
+        S("vol", f"(1+{A['growth']})^{t + 1}")
+        S("ki", f"{A['ai27']}+(MAX({A['ai27']},{A['ai31']})-{A['ai27']})*MIN(1,{t}/{A['ramp']})")
         for l in range(5):
             heute = "+".join(A["start", l, k] for ll, k in zellen if ll == l)
             S(("vor", l), f"({heute})*{R('vol')}")
             S(("bed", l), R(("vor", l)) + (f"*(1-{R('ki')})" if l == 0 else f"*(1-{R('ki')}*{A['aiSenior']})" if l == 1 else ""))
         for l, k in zellen:
+            p = c - 1
+            # Vor 2027 steht die heutige Form. Danach zählen auch die im Vorjahr am Markt Gesuchten mit.
+            vorher = lambda ll, kk: A["start", ll, kk] if t == 0 else f"({R(('n', ll, kk), p)}+{R(('lat', ll), p)})" if kk == 0 and ll > 0 else R(("n", ll, kk), p)
             if (l, k) == (0, 0):
-                rest = "+".join(R(("n", 0, kk)) for kk in range(1, STAY[0]))
-                S(("n", 0, 0), f"{hz}*{A['start', 0, 0]}*(1+{A['startGrowth']})^{t}" if t < D["decisionYears"] else f"MAX(0,{R(('bed', 0))}-({rest}))")
-            elif t == 0:
-                S(("n", l, k), A["start", l, k])
+                eigene = "+".join(R(("n", 0, kk)) for kk in range(1, STAY[0]))
+                oben = "+".join(R(("hat", x)) for x in (1, 2, 3, 4)) + "".join(f"-{R(('nutz', x))}" for x in (1, 2, 3, 4))
+                S(("n", 0, 0), f"{hz}*{A['start', 0, 0]}" if t == 0 else f"MAX(0,{R(('bed', 0))}-({eigene})-({oben}))")
+            elif l == 4:
+                S(("n", 4, 0), f"{vorher(4, 0)}*(1-{A['geht', 4]})+{vorher(3, STAY[3] - 1)}*(1-{A['geht', 3]})")
+            elif k == 0:
+                S(("n", l, 0), f"{vorher(l - 1, STAY[l - 1] - 1)}*(1-{A['geht', l - 1]})")
             else:
-                p = c - 1
-                plus = lambda ll, kk: f"({R(('n', ll, kk), p)}+{R(('lat', ll), p)})" if kk == 0 and ll > 0 else R(("n", ll, kk), p)
-                if l == 4:
-                    S(("n", 4, 0), f"{plus(4, 0)}*(1-{A['attrition', 4]})+{plus(3, STAY[3] - 1)}*(1-{A['attrition', 3]})")
-                elif k == 0:
-                    S(("n", l, 0), f"{plus(l - 1, STAY[l - 1] - 1)}*(1-{A['attrition', l - 1]})")
-                else:
-                    S(("n", l, k), f"{plus(l, k - 1)}*(1-{A['attrition', l]})")
+                S(("n", l, k), f"{vorher(l, k - 1)}*(1-{A['geht', l]})")
         for l in range(5):
             S(("hat", l), "+".join(R(("n", ll, k)) for ll, k in zellen if ll == l))
         # Wer oben übrig ist, hilft eine Stufe tiefer. Übrig = Summe der Personen minus Summe der Beschäftigten darüber.
@@ -208,11 +214,12 @@ def block(blatt, oben, hire, titel):
 
 # Ergebnis
 m.setze("Ergebnis", 0, 0, "Wie viele Absolventen soll eine Strategieberatung 2027 einstellen?", "titel")
-m.setze("Ergebnis", 2, 0, "Einstellungen 2027 bis 2029, gemessen am heutigen Jahrgang", "fett")
+m.setze("Ergebnis", 2, 0, "Einstellungen 2027, gemessen am heutigen Jahrgang", "fett")
 m.setze("Ergebnis", 2, 1, M["best"]["hire"], "ein_pct")
 z, summe, _ = block("Rechnung", 0, "=Ergebnis!$B$3", "Lauf für die gewählte Zahl")
 m.setze("Ergebnis", 3, 0, "Einsteiger 2027"); m.setze("Ergebnis", 3, 1, f"=Rechnung!{xl_rowcol_to_cell(z['n', 0, 0], 1)}", "zahl")
 m.setze("Ergebnis", 4, 0, "Einsteiger im heutigen Jahrgang"); m.setze("Ergebnis", 4, 1, f"={A['start', 0, 0]}", "zahl")
+m.setze("Ergebnis", 6, 0, "Einsteiger, die 2028 nötig wären"); m.setze("Ergebnis", 6, 1, f"=Rechnung!{xl_rowcol_to_cell(z['n', 0, 0], 2)}", "zahl")
 m.setze("Ergebnis", 5, 0, "Deckungsbeitrag 2027 bis 2034 in Mio. €"); m.setze("Ergebnis", 5, 1, f"=SUM({summe})/1000", "summe")
 for c, t in enumerate(["Zum Vergleich, Einstellungen", "Deckungsbeitrag in Mio. €", "Abstand zur besten Zeile"]):
     m.setze("Ergebnis", 8, c, t, "kopf")
@@ -225,7 +232,7 @@ for i, h in enumerate(VARIANTEN):
     m.setze("Ergebnis", r, 2, f"=B{r + 1}-MAX(B$10:B${9 + len(VARIANTEN)})", "zahl")
     oben = ende + 3
 r = 10 + len(VARIANTEN)
-m.setze("Ergebnis", r, 0, "Die Prozentwerte in der Tabelle lassen sich ändern. Die Seite sucht die beste Zahl auf ein Prozent genau, hier hilft Ausprobieren.", "klein")
+m.setze("Ergebnis", r, 0, "Ab 2028 stellt die Einheit so viele Einsteiger ein, wie Arbeit da ist. Die Prozentwerte in der Tabelle lassen sich ändern. Die Seite sucht die beste Zahl auf ein Prozent genau, hier hilft Ausprobieren.", "klein")
 m.setze("Ergebnis", r + 1, 0, "Unabhängige Arbeitsprobe von Julius Petersen. Keine internen Daten von Capgemini. Stand 30. Dezember 2026.", "klein")
 
 ZIEL.parent.mkdir(parents=True, exist_ok=True)
