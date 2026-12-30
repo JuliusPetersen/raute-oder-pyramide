@@ -15,14 +15,17 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - **Beispiele bleiben aus der Vorlage.** Die drei Einschätzungen am Anfang sind erfunden und erscheinen dort erst, wenn jemand sie ändert oder übernimmt.
 
 ## Was ich korrigiert habe
-- Die erste Fassung stellte ab 2030 Einsteiger für Arbeit ein, die überzählige Senior Consultants schon machten. Dadurch schien die Nachfrage wichtiger zu sein als KI. Eine Prüfung hat das gefunden. Jetzt gibt es dafür einen eigenen Test.
-- Die erste Fassung legte 2027 bis 2029 auf eine Zahl fest, obwohl die Überschrift nur nach 2027 fragt.
+- Die erste Fassung stellte ab 2030 Einsteiger für Arbeit ein, die überzählige Senior Consultants schon machten. Eine zweite Claude-Sitzung, die nur das Ergebnis kannte, hat das gefunden. Jetzt gibt es dafür einen eigenen Test.
+- Die erste Fassung legte 2027 bis 2029 auf eine Zahl fest, obwohl die Überschrift nur nach 2027 fragt. Beides zusammen verschob die Zahl zwischen 10 und 65 Prozent KI um 39 Punkte (93 auf 54). Heute sind es 9. Nachzurechnen mit dem ersten Commit.
+- Eine weitere Prüfung fand, dass die Hauptaussage eine Bedingung hat. Beide Zukünfte müssen für 2027 denselben KI-Wert erwarten. Das steht jetzt in der Einleitung und unter den beiden Bildern.
+- In der Quelle zu den Stufen fehlte bei mir die Stufe Consultant. Die Annahme von drei Jahren liegt damit am unteren Rand. Das steht jetzt in der Quellentabelle und bei den Grenzen.
 - Vermutet hatte ich, dass die Vertragsform wichtig ist. Sie ändert die Zahl der Einstellungen gar nicht.
 - Zuerst wollte ich Stellenanzeigen auswerten. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
 
 ## Bekannte Schwächen
 - Das Ergebnis hängt daran, dass die Einheit jedes Jahr neu entscheiden darf und 2028 genug Absolventen findet.
-- Fallen schon 2028 mehr als 68 Prozent der Einstiegsarbeit weg, zählt der Streit um KI doch schon für 2027.
+- Fallen schon 2028 mehr als 68 Prozent der Einstiegsarbeit weg, zählt der Blick auf 2031 doch schon für 2027.
+- Erwarten die beiden Lager schon für 2027 verschieden viel KI, liegen die besten Zahlen bei 99 und 67 Prozent statt 90 und 81.
 - Bei starkem Wachstum gibt es manchmal zwei fast gleich gute Zahlen. Die Suche prüft deshalb erst grob den ganzen Bereich.
 - Keine anderen Standorte, keine freien Beraterinnen und Berater, keine Kosten für KI-Werkzeuge, keine Abzinsung.
 

@@ -7,7 +7,7 @@ Eine Seite für das Executive Committee einer Beratung und das CEO Office, das d
 ## Was herauskommt
 
 - Im Standardfall sind 90 Prozent der heutigen Einstellungen die beste Zahl für 2027. Zwischen 81 und 94 Prozent macht es höchstens eine Million Euro bis 2034 aus.
-- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, verschiebt diese Zahl um 9 Prozentpunkte. Der Streit um Raute oder Pyramide kann also warten.
+- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, verschiebt diese Zahl um 9 Prozentpunkte. Das gilt, solange für 2027 selbst alle denselben KI-Wert erwarten. Die Frage nach der Raute kann dann warten.
 - Nachfrage, Fluktuation und KI im Jahr 2027 verschieben sie um 26 bis 33 Punkte. Was Nachfrage und Fluktuation ab 2028 machen, ändert sie nicht.
 - Teuer wird es, wenn die Zahl für drei Jahre feststeht. Kommt die Raute doch, kostet das 21 Millionen Euro, mit jährlicher Entscheidung 1,6.
 
