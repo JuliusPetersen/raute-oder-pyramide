@@ -190,10 +190,10 @@ function drawVoices(p) {
 function drawShapes(id, over) {
   const p = { ...DEFAULTS, ...over }, rows = simulate(p, best(p).hire);
   $(id).replaceChildren(...rows.map((r) => {
-    const s = three(r.shape), k = 58 / 620;
-    const bars = [2, 1, 0].map((l, i) => `<rect x="${(30 - (s[l] * k) / 2).toFixed(1)}" y="${2 + i * 17}" width="${(s[l] * k).toFixed(1)}" height="15" rx="2.5" fill="${l === 0 ? "#5b4fc0" : "#a59ddd"}"/>`).join("");
+    const s = three(r.shape), k = 60 / 640;
+    const bars = [2, 1, 0].map((l, i) => `<rect x="${(30 - (s[l] * k) / 2).toFixed(1)}" y="${i * 31}" width="${(s[l] * k).toFixed(1)}" height="28" rx="3" fill="${l === 0 ? "#5b4fc0" : "#a59ddd"}"/>`).join("");
     const box = el("div", isDiamond(r.shape) ? { class: "is-dia" } : {});
-    box.innerHTML = `<svg viewBox="0 0 60 54" role="img" aria-label="${r.year}: Einstieg ${num(s[0])}, Mitte ${num(s[1])}, Leitung ${num(s[2])}, ${isDiamond(r.shape) ? "Raute" : "Pyramide"}">${bars}</svg><span>${r.year}</span><span>${isDiamond(r.shape) ? "Raute" : "&nbsp;"}</span>`;
+    box.innerHTML = `<svg viewBox="0 0 60 92" role="img" aria-label="${r.year}: Einstieg ${num(s[0])}, Mitte ${num(s[1])}, Leitung ${num(s[2])}, ${isDiamond(r.shape) ? "Raute" : "Pyramide"}">${bars}</svg><span>${r.year}</span><span>${isDiamond(r.shape) ? "Raute" : "&nbsp;"}</span>`;
     return box;
   }));
 }
