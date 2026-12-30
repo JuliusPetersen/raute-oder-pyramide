@@ -21,6 +21,7 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - In der Quelle zu den Stufen fehlte bei mir die Stufe Consultant. Die Annahme von drei Jahren liegt damit am unteren Rand. Das steht jetzt in der Quellentabelle und bei den Grenzen.
 - Vermutet hatte ich, dass die Vertragsform wichtig ist. Sie ändert die Zahl der Einstellungen gar nicht.
 - Zuerst wollte ich Stellenanzeigen auswerten. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
+- Die Jahre je Stufe waren fest, obwohl genau sie die erste offene Frage sind. Jetzt lassen sie sich auf der Seite ändern.
 
 ## Bekannte Schwächen
 - Das Ergebnis hängt daran, dass die Einheit jedes Jahr neu entscheiden darf und 2028 genug Absolventen findet.

@@ -85,3 +85,12 @@ test("Raute heißt mehr Leute in der Mitte als im Einstieg", () => {
   assert.equal(isDiamond([100, 60, 41, 5, 5]), true);
   assert.equal(isDiamond([100, 60, 39, 90, 90]), false);
 });
+
+test("andere Jahre je Stufe ergeben gültige Rechnungen", () => {
+  for (const stay of [[1, 1, 1, 1], [5, 3, 3, 4], [8, 8, 8, 8]]) for (const ai31 of [0.1, 0.65]) {
+    const p = P({ stay, ai31 }), top = best(p);
+    assert.ok(top.hire >= 0 && top.hire <= 1.5 && Number.isFinite(top.total));
+    startShape(p).slice(0, 4).forEach((row, l) => assert.equal(row.length, stay[l]));
+    simulate(p, top.hire).forEach((r) => r.shape.flat().forEach((x) => assert.ok(Number.isFinite(x) && x >= -1e-9)));
+  }
+});
