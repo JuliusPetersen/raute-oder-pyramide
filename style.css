@@ -135,6 +135,7 @@ figcaption { margin-top: 14px; max-width: 58ch; }
 .own thead th, .sources thead th, .years-table thead th { border-top: 0; font-size: .9rem; color: var(--ink-2); font-weight: 600; }
 .own input, .own-extra input { font: inherit; width: 88px; padding: 8px 10px; border: 1.5px solid #8a84ab; border-radius: 4px; color: var(--ink); background: #fff; }
 .own input:invalid, .own-extra input:invalid { border-color: #b3261e; background: #fdeceb; }
+.own tbody td.none { color: var(--ink-2); vertical-align: middle; }
 .own-extra { margin: 18px 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
 .years-table th, .years-table td { text-align: right; } .years-table th:first-child, .years-table td:first-child { text-align: left; }
 .sources td:first-child { font-weight: 600; min-width: 190px; } .sources td:nth-child(3) { min-width: 260px; }

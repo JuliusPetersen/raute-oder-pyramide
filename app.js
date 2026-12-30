@@ -190,7 +190,7 @@ function drawVoices(p) {
   lastCommon = c;
   $("commonOut").textContent = pct(c.hire);
   $("commonText").textContent = v.length === 1 ? "Mit nur einer Einschätzung ist das ihre beste Zahl."
-    : c.worst < CLOSE ? "Die Einschätzungen liegen so nah beieinander, dass sich der Streit für 2027 nicht lohnt."
+    : c.worst < CLOSE ? "Die Einschätzungen liegen so nah beieinander, dass sich eine Debatte für 2027 nicht lohnt."
     : `Die Einschätzungen reichen von ${pct(Math.min(...tops))} bis ${pct(Math.max(...tops))}. Mit ${pct(c.hire)} verliert die Einheit höchstens ${mio(c.worst)}, egal wer recht behält.`;
   list.replaceChildren(...v.map(([g, a], i) => el("li", {}, el("b", { text: NAMES[i] }), el("span", { text: `${g > 0 ? "+" : ""}${num(g)} % Wachstum, ${a} % KI. Eigene beste Zahl ${pct(tops[i])}. ${c.losses[i] < 50 ? "Die gemeinsame Zahl kostet hier nichts." : `Die gemeinsame Zahl kostet hier ${mio(c.losses[i])}.`}` }))));
   return c;
@@ -233,7 +233,7 @@ function drawMemo(p, rows, top, c, moved) {
   }
   const later = { ai31: "ob KI die Pyramide bis 2031 zur Raute macht", fixedPrice: "wie viel wir zum Festpreis verkaufen", juniorPrice: "was Einstiegsarbeit künftig kostet", hireable: "wie viele Erfahrene der Markt hergibt" };
   const keys = Object.keys(later), wait = keys.filter((k) => !matters(moved[k])), ask = keys.filter((k) => matters(moved[k]));
-  if (wait.length) kids.push(el("h3", { text: "Was für 2027 warten kann" }), P(`Für diese Zahl ist zweitrangig, ${join(wait.map((k) => later[k]))}. ${wait.length > 1 ? "Jede dieser Fragen" : "Diese Frage"} verschiebt sie für sich um höchstens ${num(Math.max(1, ...wait.map(points)))} Prozentpunkt${Math.max(...wait.map(points)) > 1 ? "e" : ""}. Für das Ergebnis zählt das trotzdem.${wait.includes("ai31") ? ` Der Blick auf 2031 kann nur warten, wenn KI 2027 wirklich bei ${num(state.beliefs.ai27 * 100)}\u00a0Prozent liegt.` : ""}`));
+  if (wait.length) kids.push(el("h3", { text: "Was für 2027 warten kann" }), P(`Für diese Zahl ist zweitrangig, ${join(wait.map((k) => later[k]))}. ${wait.length > 1 ? "Jede dieser Fragen" : "Diese Frage"} verschiebt sie für sich um höchstens ${num(Math.max(1, ...wait.map(points)))} Prozentpunkt${Math.max(...wait.map(points)) > 1 ? "e" : ""}. Für das Ergebnis zählt das trotzdem.${wait.includes("ai31") ? ` Das gilt für den Blick auf 2031 nur, solange sich die Runde für 2027 auf denselben KI-Wert einigt, hier ${num(state.beliefs.ai27 * 100)}\u00a0Prozent.` : ""}`));
   if (ask.length) kids.push(el("h3", { text: "Was wir zusätzlich klären müssen" }), P(`Bei diesen Annahmen zählt auch, ${join(ask.map((k) => later[k]))}. Die Zahl verschiebt sich dadurch um bis zu ${num(Math.max(...ask.map(points)))} Prozentpunkte.`));
   const g = b.growth - 0.03, l = b.leave > 1.05 ? 1 : 1.15, a = b.ai27 + 0.05;
   kids.push(el("h3", { text: "Was wir vor der Sitzung abfragen" }),
@@ -242,7 +242,7 @@ function drawMemo(p, rows, top, c, moved) {
         row("Wachstum der Projektarbeit", pct(b.growth), "Vertrieb, Auftragsbestand und offene Angebote", `Bei ${pct(g)} wären es ${alt({ growth: g })}`),
         row("Fluktuation, gemessen an heute", pct(b.leave), "HR, Kündigungen und Austrittsgespräche", `Bei ${pct(l)} wären es ${alt({ leave: l })}`),
         row("Einstiegsarbeit, die KI übernimmt", pct(b.ai27), "Projektleitungen, Stunden aus vergleichbaren Projekten", `Bei ${pct(a)} wären es ${alt({ ai27: a })}`))),
-    P("Ende 2027 vergleichen wir dieselben drei Werte mit dem, was eingetreten ist, und leiten daraus die Zahl für 2028 ab."),
+    P("Mitte 2027 vergleichen wir diese drei Werte mit dem, was bis dahin eingetreten ist. Dann nehmen wir auch die Frage nach der Raute wieder auf und legen die Zahl für 2028 fest."),
     el("p", { class: "note", text: `Gerechnet ${own}, ohne interne Daten von Capgemini. Woher die Werte kommen können, ist ein Vorschlag. Stand 30. Dezember 2026.` }));
   $("memo").replaceChildren(...kids);
 }
@@ -250,6 +250,7 @@ function drawMemo(p, rows, top, c, moved) {
 /* ---------- Eigene Zahlen ---------- */
 const COLS = [
   { key: "headcount", name: "Personen heute", step: 1, min: 0, max: 100000, get: (p, l) => Math.round(startShape(p)[l].reduce((a, b) => a + b, 0)), scale: 1 },
+  { key: "stay", name: "Jahre auf der Stufe", step: 1, min: 1, max: 8, scale: 1 },
   { key: "attrition", name: "Fluktuation in %", step: 0.1, min: 0, max: 60, scale: 100 },
   { key: "pay", name: "Vergütung in Tsd. €", step: 1, min: 20, max: 1000, scale: 1 },
   { key: "rate", name: "Tagessatz in €", step: 50, min: 100, max: 10000, scale: 1 },
@@ -261,10 +262,12 @@ function refreshHeads() {
   LEVELS.forEach((_, l) => (document.querySelector(`#own [data-k="headcount-${l}"]`).value = COLS[0].get(params(), l)));
 }
 function buildOwn() {
+  // Auf der letzten Stufe steigt niemand mehr auf, dort gibt es keine Jahre.
   const show = (c, l) => +(c.get ? c.get(params(), l) : params()[c.key][l] * c.scale).toFixed(1);
   $("own").replaceChildren(el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Stufe" }), ...COLS.map((c) => el("th", { scope: "col", text: c.name })))),
     el("tbody", {}, ...LEVELS.map((name, l) => el("tr", {}, el("th", { scope: "row", text: name }), ...COLS.map((c) => {
-      const i = el("input", { type: "number", min: c.min, max: c.max, step: "any", value: show(c, l), "data-k": `${c.key}-${l}`, "aria-label": `${c.name}, ${name}`, inputmode: "decimal" });
+      if (c.key === "stay" && l === LEVELS.length - 1) return el("td", { class: "none", text: "offen" });
+      const i = el("input", { type: "number", min: c.min, max: c.max, step: c.key === "stay" ? 1 : "any", value: show(c, l), "data-k": `${c.key}-${l}`, "aria-label": `${c.name}, ${name}`, inputmode: "decimal" });
       i.addEventListener("change", () => {
         if (i.value === "" || !i.checkValidity()) { i.reportValidity(); return; }
         const cur = c.get ? LEVELS.map((_, k) => c.get(params(), k)) : [...params()[c.key]];
