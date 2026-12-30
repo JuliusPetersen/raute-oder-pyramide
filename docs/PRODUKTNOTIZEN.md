@@ -18,9 +18,9 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - Die erste Fassung stellte ab 2030 Einsteiger für Arbeit ein, die überzählige Senior Consultants schon machten. Eine zweite Claude-Sitzung, die nur das Ergebnis kannte, hat das gefunden. Jetzt gibt es dafür einen eigenen Test.
 - Die erste Fassung legte 2027 bis 2029 auf eine Zahl fest, obwohl die Überschrift nur nach 2027 fragt. Beides zusammen verschob die Zahl zwischen 10 und 65 Prozent KI um 39 Punkte (93 auf 54). Heute sind es 9. Nachzurechnen mit dem ersten Commit.
 - Eine weitere Prüfung fand, dass die Hauptaussage eine Bedingung hat. Beide Zukünfte müssen für 2027 denselben KI-Wert erwarten. Das steht jetzt in der Einleitung und unter den beiden Bildern.
-- In der Quelle zu den Stufen fehlte bei mir die Stufe Consultant. Die Annahme von drei Jahren liegt damit am unteren Rand. Das steht jetzt in der Quellentabelle und bei den Grenzen.
-- Vermutet hatte ich, dass die Vertragsform wichtig ist. Sie ändert die Zahl der Einstellungen gar nicht.
-- Zuerst wollte ich Stellenanzeigen auswerten. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
+- In der Quelle zu den Stufen fehlte zuerst die Stufe Consultant. Die Annahme von drei Jahren liegt damit am unteren Rand. Das steht jetzt in der Quellentabelle und bei den Grenzen.
+- Vermutet war, dass die Vertragsform wichtig ist. Sie ändert die Zahl der Einstellungen gar nicht.
+- Zuerst war eine Auswertung von Stellenanzeigen geplant. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
 - Die Jahre je Stufe waren fest, obwohl genau sie die erste offene Frage sind. Jetzt lassen sie sich auf der Seite ändern.
 
 ## Bekannte Schwächen
