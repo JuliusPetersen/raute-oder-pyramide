@@ -1,4 +1,6 @@
-// Rechenmodell: eine Beratungseinheit mit 1.000 Beraterinnen und Beratern, Jahr für Jahr von 2027 bis 2034.
+// Rechenmodell: eine Beratungseinheit mit heute 1.000 Beraterinnen und Beratern, Jahr für Jahr von 2027 bis 2034.
+// Entschieden wird nur die Zahl der Einstellungen 2027. Ab 2028 stellt die Einheit so viele Einsteiger ein,
+// wie Arbeit da ist, die sonst niemand macht.
 // Läuft unverändert im Browser und in Node (Tests, Skripte).
 
 export const LEVELS = ["Einstieg", "Senior Consultant", "Manager", "Senior Manager", "Director und VP"];
@@ -6,18 +8,19 @@ export const START_YEAR = 2027;
 
 export const DEFAULTS = {
   years: 8,            // 2027 bis 2034: der Jahrgang 2027 wird 2033 zu Managern
-  decisionYears: 3,    // die Entscheidung gilt für die Jahrgänge 2027, 2028 und 2029
   total: 1000,
   // Annahmen, über die man streiten kann
-  ai: 0.25,            // Anteil der Einstiegsarbeit, der bis 2031 wegfällt
   growth: 0.05,        // Wachstum der Projektarbeit pro Jahr
+  leave: 1,            // Fluktuation ab 2027 gegenüber heute
+  ai27: 0.05,          // Anteil der Einstiegsarbeit, der schon 2027 wegfällt
+  ai31: 0.25,          // Anteil der Einstiegsarbeit, der bis 2031 wegfällt, dazwischen gleichmäßig
   fixedPrice: 0.65,    // Anteil Festpreis und Ergebnis am Umsatz
   passOn: 0.5,         // Anteil der Ersparnis, den Kunden bei Festpreisen bekommen
   juniorPrice: 1,      // Tagessatz für Einstiegsarbeit gegenüber heute
   hireable: 1,         // Anteil der Lücken ab Senior Consultant, der am Markt zu füllen ist
   // Rahmen
   aiSenior: 0.5,       // KI wirkt auf Arbeit von Senior Consultants halb so stark
-  aiRamp: 5,           // Jahre bis zur vollen Wirkung (2031)
+  ramp: 4,             // Jahre von 2027 bis zum vollen Wegfall (2031)
   startGrowth: 0.05,   // Wachstum, mit dem die heutige Form entstanden ist
   attrition: [0.223, 0.223, 0.171, 0.128, 0.128],
   stay: [3, 3, 3, 4],
@@ -55,43 +58,46 @@ export function startShape(p) {
   return cohorts.map((row) => row.map((x) => (x / t) * p.total));
 }
 
-// hire: Einstellungen als Anteil des heutigen Jahrgangs (1 = so viele wie heute)
-export function simulate(params, hire) {
-  const p = params;
-  let N = startShape(p);
-  const cohortToday = N[0][0];
-  const need0 = N.map(sum);
+function setup(p) {
+  const start = startShape(p);
+  const leave = (f) => p.attrition.map((x) => Math.min(1, x * f));
+  // growthLater und leaveLater ab 2028 braucht nur die Prüfung, ob allein das Jahr 2027 zählt.
+  return { start, cohort: start[0][0], today: start.map(sum), leave: leave(p.leave), leaveLater: leave(p.leaveLater ?? p.leave), growthLater: p.growthLater ?? p.growth, last: Math.max(p.ai27, p.ai31) };
+}
+
+// hire: Einstellungen 2027 als Anteil des heutigen Jahrgangs (1 = so viele wie heute).
+// fixedYears: so viele Jahre wird diese Zahl festgeschrieben, danach entscheidet die Arbeit.
+export function simulate(p, hire, fixedYears = 1, s = setup(p)) {
+  let N = s.start, total = 0;
   const rows = [];
-  let total = 0;
   for (let t = 0; t < p.years; t++) {
-    if (t > 0) N = ageOneYear(N, p.attrition);
-    const ai = p.ai * Math.min(1, (t + 1) / p.aiRamp);
-    const volume = Math.pow(1 + p.growth, t);
-    const before = need0.map((x) => x * volume);
+    N = ageOneYear(N, t ? s.leaveLater : s.leave);
+    const ai = p.ai27 + (s.last - p.ai27) * Math.min(1, t / p.ramp);
+    const volume = (1 + p.growth) * Math.pow(1 + s.growthLater, t);
+    const before = s.today.map((x) => x * volume);
     const need = before.map((x, l) => (l === 0 ? x * (1 - ai) : l === 1 ? x * (1 - ai * p.aiSenior) : x));
 
-    N[0][0] = 0;
-    const graduates = t < p.decisionYears
-      ? hire * cohortToday * Math.pow(1 + p.startGrowth, t)
-      : Math.max(0, need[0] - sum(N[0]));
-    N[0][0] = graduates;
-
-    // Wer oben übrig ist, übernimmt Arbeit der Stufe darunter.
-    const have = N.map(sum);
-    const used = [], gap = [];
+    // Wer oben übrig ist, übernimmt Arbeit der Stufe darunter. Erst danach steht fest, wie viele Einsteiger fehlen.
+    const have = N.map(sum), used = [], gap = [];
     let spare = 0;
-    for (let l = 4; l >= 0; l--) {
+    const assign = (l) => {
       const available = have[l] + spare;
       used[l] = Math.min(available, need[l]);
       gap[l] = need[l] - used[l];
       spare = available - used[l];
-    }
+    };
+    for (let l = 4; l > 0; l--) assign(l);
+    const graduates = t < fixedYears ? hire * s.cohort : Math.max(0, need[0] - have[0] - spare);
+    N[0][0] = graduates;
+    have[0] += graduates;
+    assign(0);
     const bench = spare;
 
     // Lücken ab Senior Consultant werden am Markt gefüllt, mit Verzögerung und Aufschlag.
     const lateral = gap.map((x, l) => (l === 0 ? 0 : x * p.hireable));
     const working = used.map((x, l) => x + lateral[l] * (1 - p.vacancy));
-    const lead = Math.min(1, ...[2, 3, 4].map((l) => (need[l] > 0 ? (working[l] * (1 + p.managerStretch)) / need[l] : 1)));
+    let lead = 1;
+    for (let l = 2; l < 5; l++) if (need[l] > 0) lead = Math.min(lead, (working[l] * (1 + p.managerStretch)) / need[l]);
 
     let timeRevenue = 0, fixedRevenue = 0;
     for (let l = 0; l < 5; l++) {
@@ -100,8 +106,7 @@ export function simulate(params, hire) {
       timeRevenue += need[l] * perHead * done;
       fixedRevenue += before[l] * perHead * done;
     }
-    const saved = fixedRevenue > 0 ? 1 - timeRevenue / fixedRevenue : 0;
-    const revenue = (1 - p.fixedPrice) * timeRevenue + p.fixedPrice * fixedRevenue * (1 - p.passOn * saved);
+    const revenue = (1 - p.fixedPrice) * timeRevenue + p.fixedPrice * (fixedRevenue - p.passOn * (fixedRevenue - timeRevenue));
 
     let cost = graduates * p.graduateCost;
     for (let l = 0; l < 5; l++) {
@@ -117,11 +122,12 @@ export function simulate(params, hire) {
   return rows;
 }
 
-function ageOneYear(N, attrition) {
+// Alle werden ein Jahr älter. Gibt neue Listen zurück, der Platz für den neuen Jahrgang ist leer.
+function ageOneYear(N, leave) {
   const next = N.map((row) => row.map(() => 0));
   let promoted = 0;
   for (let l = 0; l < 5; l++) {
-    const stay = N[l].map((x) => x * (1 - attrition[l]));
+    const stay = N[l].map((x) => x * (1 - leave[l]));
     if (l === 4) { next[4][0] = stay[0] + promoted; break; }
     next[l][0] = promoted;
     for (let k = 0; k + 1 < stay.length; k++) next[l][k + 1] = stay[k];
@@ -130,32 +136,48 @@ function ageOneYear(N, attrition) {
   return next;
 }
 
-export const result = (p, hire) => simulate(p, hire).at(-1).total;
+export const result = (p, hire, fixedYears) => simulate(p, hire, fixedYears).at(-1).total;
+
+const MAX = 150;
+function totals(p) {
+  const s = setup(p), memo = new Map();
+  return (i) => { if (!memo.has(i)) memo.set(i, simulate(p, i / 100, 1, s).at(-1).total); return memo.get(i); };
+}
 
 // Beste Einstellung zwischen 0 und 150 Prozent des heutigen Jahrgangs, in ganzen Prozent.
-export function best(p) {
-  let lo = 0, hi = 150;
-  const memo = new Map();
-  const f = (i) => { if (!memo.has(i)) memo.set(i, result(p, i / 100)); return memo.get(i); };
-  for (let step = 10, first = true; ; ) {
-    let top = lo;
-    for (let i = lo; i <= hi; i += step) if (f(i) > f(top) + 1e-9) top = i;
-    if (step === 1) return { hire: top / 100, total: f(top) };
-    lo = Math.max(0, top - step); hi = Math.min(150, top + step); step = 1;
-  }
+// Es kann zwei Gipfel geben. Deshalb erst grob über alles, dann fein um die drei besten Stellen.
+export function best(p, f = totals(p)) {
+  const coarse = [];
+  for (let i = 0; i <= MAX; i += 5) coarse.push(i);
+  let top = 0;
+  for (const c of coarse.sort((a, b) => f(b) - f(a)).slice(0, 3)) for (let i = Math.max(0, c - 4); i <= Math.min(MAX, c + 4); i++) if (f(i) > f(top) + 1e-9) top = i;
+  return { hire: top / 100, total: f(top) };
 }
+
+// Wie weit bewegt eine Annahme die beste Zahl, und was kostet es, sich bei ihr zu irren?
+// Fünf Werte zwischen dem unteren und dem oberen, weil die Kurve nicht immer gerade läuft.
+export function spread(p, { key, low, high }, hire) {
+  const at = [0, 1, 2, 3, 4].map((i) => {
+    const q = { ...p, [key]: (low + ((high - low) * i) / 4) / 100 }, top = best(q);
+    return { hire: top.hire, cost: top.total - result(q, hire) };
+  });
+  const hires = at.map((v) => v.hire);
+  return { lo: Math.min(...hires), hi: Math.max(...hires), cost: Math.max(...at.map((v) => v.cost)), first: hires[0], last: hires[4] };
+}
+
+// Spannen für die Balken, in Prozent.
+export const SPANS = { growth: [0, 10], leave: [80, 115], ai27: [0, 10], ai31: [10, 65], hireable: [30, 100], juniorPrice: [70, 100], fixedPrice: [35, 90] };
 
 // Raute nach BDU: der Schwerpunkt liegt auf der mittleren Ebene (Senior Consultants und Manager).
 export const isDiamond = (shape) => shape[1] + shape[2] > shape[0];
 
 // Mehrere Einschätzungen, eine Zahl: die Einstellung mit dem kleinsten größten Verlust.
 export function common(views) {
-  const tops = views.map(best);
+  const fs = views.map(totals), tops = views.map((v, k) => best(v, fs[k]));
   let pick = null;
-  for (let i = 0; i <= 150; i++) {
-    const losses = views.map((v, k) => tops[k].total - result(v, i / 100));
-    const worst = Math.max(...losses);
+  for (let i = 0; i <= MAX; i++) {
+    const losses = fs.map((f, k) => tops[k].total - f(i)), worst = Math.max(...losses);
     if (!pick || worst < pick.worst - 1e-9) pick = { hire: i / 100, worst, losses };
   }
-  return { ...pick, tops };
+  return { ...pick, tops, views };
 }

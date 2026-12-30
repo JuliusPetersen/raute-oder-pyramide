@@ -1,10 +1,10 @@
-import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, common, result, isDiamond } from "./model.js";
+import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, common, result, isDiamond, spread, SPANS } from "./model.js";
 import { SOURCES } from "./sources.js";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (Math.abs(x) < 0.5 / 10 ** d ? 0 : x).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
 const pct = (x) => num(Math.round(x * 100)) + "\u00a0%";
-const mio = (x) => num(Math.round(x / 1000)) + "\u00a0Mio.\u00a0€";
+const mio = (x) => num(x / 1000, Math.abs(x) < 9950 ? 1 : 0) + "\u00a0Mio.\u00a0€";
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k === "text" ? (n.textContent = v) : k === "style" ? (n.style.cssText = v) : n.setAttribute(k, v);
@@ -14,37 +14,36 @@ const el = (tag, attrs = {}, ...kids) => {
 const three = (s) => [s[0], s[1] + s[2], s[3] + s[4]];
 
 export const BELIEFS = [
-  { key: "growth", name: "Nachfrage", hint: "Wie stark wächst die Projektarbeit pro Jahr?", min: -4, max: 12, step: 1, low: 0, high: 10, unit: " %" },
-  { key: "ai", name: "KI", hint: "Wie viel Einstiegsarbeit fällt bis 2031 weg?", min: 0, max: 80, step: 5, low: 10, high: 50, unit: " %" },
-  { key: "hireable", name: "Markt für Erfahrene", hint: "Wie viele Lücken ab Senior Consultant lassen sich von außen füllen?", min: 0, max: 100, step: 10, low: 30, high: 100, unit: " %" },
-  { key: "juniorPrice", name: "Preis für Einstiegsarbeit", hint: "Tagessatz gegenüber heute", min: 50, max: 110, step: 5, low: 70, high: 100, unit: " %" },
-  { key: "fixedPrice", name: "Festpreise", hint: "Anteil am Umsatz, der nicht nach Stunden abgerechnet wird", min: 0, max: 100, step: 5, low: 35, high: 90, unit: " %" },
-  { key: "passOn", name: "Rabatt an Kunden", hint: "Wie viel der Ersparnis bekommen Kunden bei Festpreisen?", min: 0, max: 100, step: 10, low: 0, high: 100, unit: " %" }
-];
-const MAP_G = [-3, -1, 1, 3, 5, 7, 9, 11], MAP_A = [5, 15, 25, 35, 45, 55, 65];
+  { key: "growth", name: "Nachfrage", hint: "Wie stark wächst die Projektarbeit pro Jahr? Das weiß der Vertrieb am ehesten.", min: -4, max: 12, step: 1 },
+  { key: "leave", name: "Fluktuation", hint: "Wie viele gehen ab 2027, gemessen an heute? Dafür hat HR die Kündigungen.", min: 60, max: 140, step: 5, unit: " von heute" },
+  { key: "ai27", name: "KI im Jahr 2027", hint: "Wie viel Einstiegsarbeit fällt schon 2027 weg? Das zeigen Stunden aus vergleichbaren Projekten.", min: 0, max: 30, step: 1 },
+  { key: "ai31", name: "KI bis 2031", hint: "Wie viel Einstiegsarbeit fällt bis 2031 weg? Daran hängt, ob eine Raute entsteht.", min: 0, max: 80, step: 5 },
+  { key: "hireable", name: "Markt für Erfahrene", hint: "Wie viele Lücken ab Senior Consultant lassen sich von außen füllen?", min: 0, max: 100, step: 10 },
+  { key: "juniorPrice", name: "Preis für Einstiegsarbeit", hint: "Was kostet ein Tag Einstiegsarbeit künftig?", min: 50, max: 110, step: 5, unit: " von heute" },
+  { key: "fixedPrice", name: "Festpreise", hint: "Anteil am Umsatz, der nicht nach Aufwand abgerechnet wird", min: 0, max: 100, step: 5 }
+].map((b) => ({ ...b, low: SPANS[b.key][0], high: SPANS[b.key][1], unit: b.unit || "" }));
+const MAP_G = [-3, -1, 1, 3, 5, 7, 9, 11], MAP_A = [0, 5, 10, 15, 20, 25];
 const NAMES = "ABCDEF";
-const EXAMPLE = [[1, 45], [5, 25], [9, 15]];
+const EXAMPLE = [[1, 10], [5, 5], [9, 0]];
 
-const state = { beliefs: Object.fromEntries(BELIEFS.map((b) => [b.key, DEFAULTS[b.key]])), own: {}, hire: null, year: START_YEAR, voices: EXAMPLE.map((v) => [...v]) };
+const state = { beliefs: Object.fromEntries(BELIEFS.map((b) => [b.key, DEFAULTS[b.key]])), own: {}, hire: null, year: START_YEAR, voices: EXAMPLE.map((v) => [...v]), example: true };
 readHash();
 const params = () => ({ ...DEFAULTS, ...state.own, ...state.beliefs });
 
 /* ---------- Punkte ---------- */
 const PER_DOT = 5, ROWS = 5;
 let circles = [];
-function decisionHeads(p, rows, t) {
-  // Wer aus den Jahrgängen 2027 bis 2029 ist im Jahr t noch da, und auf welcher Stufe?
+function cohortHeads(p, rows, t) {
+  // Wer aus dem Jahrgang 2027 ist im Jahr t noch da, und auf welcher Stufe?
   const out = [0, 0, 0, 0, 0];
-  for (let c = 0; c < p.decisionYears && c <= t; c++) {
-    let x = rows[c].graduates, level = 0, inLevel = 0;
-    for (let y = c; y < t; y++) { x *= 1 - p.attrition[level]; if (++inLevel === p.stay[level]) { level++; inLevel = 0; } }
-    out[level] += x;
-  }
+  let x = rows[0].graduates, level = 0, inLevel = 0;
+  for (let y = 0; y < t; y++) { x *= 1 - Math.min(1, p.attrition[level] * p.leave); if (++inLevel === p.stay[level]) { level++; inLevel = 0; } }
+  out[level] = x;
   return out;
 }
 function drawDots(p, rows) {
   const t = state.year - START_YEAR, box = $("dots"), W = Math.max(280, box.clientWidth);
-  const heads = three(rows[t].shape), mine = three(decisionHeads(p, rows, t));
+  const heads = three(rows[t].shape), mine = three(cohortHeads(p, rows, t));
   const widest = Math.max(...rows.flatMap((r) => three(r.shape))) / PER_DOT / ROWS;
   const pitch = Math.min(21, (W - 8) / Math.max(25, Math.ceil(widest)));
   const band = ROWS * pitch + 40, H = band * 3;
@@ -82,23 +81,26 @@ function drawDots(p, rows) {
 }
 
 /* ---------- Entscheidung ---------- */
+const CLOSE = 1000; // Tsd. Euro, ab hier gilt eine Zahl als praktisch gleich gut
 function band(p, top) {
-  let lo = top.hire, hi = top.hire;
-  for (let i = Math.round(top.hire * 100); i >= 0 && top.total - result(p, i / 100) <= 5000; i--) lo = i / 100;
-  for (let i = Math.round(top.hire * 100); i <= 150 && top.total - result(p, i / 100) <= 5000; i++) hi = i / 100;
-  return [lo, hi];
+  const near = (i) => i >= 0 && i <= 150 && top.total - result(p, i / 100) <= CLOSE;
+  let lo = Math.round(top.hire * 100), hi = lo;
+  while (near(lo - 1)) lo--;
+  while (near(hi + 1)) hi++;
+  return [lo / 100, hi / 100];
 }
+const heads = (x) => { const n = Math.round(x); return n === 0 ? "niemand" : n === 1 ? "1 Person" : num(n) + " Personen"; };
 function drawDecision(p, rows, top) {
-  const today = startShape(p)[0][0], hire = state.hire, t29 = rows[2], loss = top.total - rows.at(-1).total;
+  const today = startShape(p)[0][0], hire = state.hire, loss = top.total - rows.at(-1).total;
   $("hire").value = Math.round(hire * 100);
   $("hire").setAttribute("aria-valuetext", pct(hire) + " von heute");
   $("hireOut").textContent = pct(hire);
-  $("hireHeads").textContent = `Im Jahr 2027 sind das ${num(rows[0].graduates)} Einsteiger. So viele wie heute wären ${num(today)}.`;
-  $("eLoss").textContent = loss < 500 ? "keiner" : mio(loss);
+  $("hireHeads").textContent = `2027 sind das ${num(rows[0].graduates)} Einsteiger, heute sind es ${num(today)} im Jahr.`;
+  $("eLoss").textContent = loss < 50 ? "keiner" : mio(loss);
   const [lo, hi] = band(p, top);
   $("eBand").textContent = lo === hi ? pct(lo) : `${pct(lo)} bis ${pct(hi)}`;
-  $("eBench").textContent = Math.round(t29.bench) ? num(t29.bench) + " Personen" : "niemand";
-  $("eLateral").textContent = num(rows.reduce((s, r) => s + r.lateral.reduce((a, b) => a + b, 0), 0)) + " Erfahrene";
+  $("eBench").textContent = heads(rows[0].bench);
+  $("eNext").textContent = num(rows[1].graduates);
   $("useBest").style.visibility = Math.round(hire * 100) === Math.round(top.hire * 100) ? "hidden" : "visible";
 }
 
@@ -108,33 +110,40 @@ function buildBeliefs() {
   for (const b of BELIEFS) {
     const id = "b-" + b.key;
     const input = el("input", { type: "range", id, min: b.min, max: b.max, step: b.step, "aria-describedby": id + "-h" });
-    input.addEventListener("input", () => { const follow = atBest(); state.beliefs[b.key] = +input.value / 100; if (follow) state.hire = null; schedule(); });
+    input.addEventListener("input", () => {
+      const follow = atBest(), s = state.beliefs;
+      s[b.key] = +input.value / 100;
+      // Was 2027 wegfällt, ist 2031 immer noch weg.
+      if (b.key === "ai27" && s.ai31 < s.ai27) s.ai31 = Math.ceil(s.ai27 * 20) / 20;
+      if (b.key === "ai31" && s.ai27 > s.ai31) s.ai27 = s.ai31;
+      if (follow) state.hire = null;
+      schedule();
+    });
     box.append(el("div", { class: "belief" },
       el("div", {}, el("label", { for: id, text: b.name }), el("p", { class: "hint", id: id + "-h", text: b.hint })),
       el("div", {}, el("output", { class: "val", id: id + "-v", for: id }), input),
-      el("div", { class: "swing", id: id + "-s", role: "img" })));
+      el("div", {}, el("div", { class: "swing", id: id + "-s", role: "img" }), el("p", { class: "hint cost", id: id + "-c" }))));
   }
 }
 let lastTop = null, lastCommon = null;
 const atBest = () => state.hire === null || (lastTop && Math.round(state.hire * 100) === Math.round(lastTop.hire * 100));
-function drawBeliefs(p) {
+function drawBeliefs(p, top) {
   const moved = {};
   const X = (h) => (h / 1.1) * 100;
   for (const b of BELIEFS) {
     const id = "b-" + b.key, v = Math.round(state.beliefs[b.key] * 100);
-    $(id).value = v; $(id + "-v").textContent = num(v) + b.unit; $(id).setAttribute("aria-valuetext", num(v) + " Prozent");
-    const [a, c] = [b.low, b.high].map((x) => ({ x, h: best({ ...p, [b.key]: x / 100 }).hire })).sort((m, n) => m.h - n.h);
-    moved[b.key] = Math.round((c.h - a.h) * 100);
-    const s = $(id + "-s"), same = Math.round(a.h * 100) === Math.round(c.h * 100);
-    s.setAttribute("aria-label", same ? `Zwischen ${b.low} und ${b.high} Prozent bleibt die beste Zahl bei ${pct(a.h)}` : `Zwischen ${b.low} und ${b.high} Prozent bewegt sich die beste Zahl von ${pct(a.h)} bis ${pct(c.h)}`);
-    s.title = same ? `${b.low} % und ${b.high} % ergeben dieselbe Zahl` : `${a.x} % ergibt ${pct(a.h)}, ${c.x} % ergibt ${pct(c.h)}`;
-    const left = X(Math.min(a.h, 1.1)), right = X(Math.min(c.h, 1.1));
-    const bar = el("span", { class: "bar", style: `left:${left}%;width:${Math.max(0, right - left)}%` });
-    const kids = [bar];
-    if (same) kids.push(el("span", { class: "end", style: `right:calc(${100 - left}% + 10px)`, text: `bleibt bei ${pct(a.h)}` }));
+    $(id).value = v; $(id + "-v").textContent = num(v) + "\u00a0%" + b.unit; $(id).setAttribute("aria-valuetext", num(v) + " Prozent");
+    const m = (moved[b.key] = spread(p, b, top.hire)), lo = Math.round(m.lo * 100), hi = Math.round(m.hi * 100);
+    const s = $(id + "-s"), same = lo === hi;
+    s.setAttribute("aria-label", same ? `Zwischen ${b.low} und ${b.high} Prozent bleibt die beste Zahl bei ${lo} Prozent` : `Zwischen ${b.low} und ${b.high} Prozent liegt die beste Zahl bei ${lo} bis ${hi} Prozent`);
+    s.title = `Bei ${b.low} % ist die beste Zahl ${pct(m.first)}, bei ${b.high} % ist sie ${pct(m.last)}`;
+    $(id + "-c").textContent = `Von ${b.low} bis ${b.high} %. ` + (m.cost < 50 ? "Ein Irrtum kostet nichts." : `Ein Irrtum kostet bis zu ${mio(m.cost)}.`);
+    const left = X(Math.min(m.lo, 1.1)), right = X(Math.min(m.hi, 1.1));
+    const kids = [el("span", { class: "bar", style: `left:${left}%;width:${Math.max(0, right - left)}%` })];
+    if (same) kids.push(el("span", { class: "end", style: `right:calc(${100 - left}% + 10px)`, text: `bleibt bei ${lo}` }));
     else {
-      kids.push(el("span", { class: "end", style: `right:calc(${100 - left}% + 8px)`, text: num(a.h * 100) }));
-      kids.push(right > 88 ? el("span", { class: "end", style: `right:calc(${100 - right}% + 8px);color:#fff;top:12px`, text: num(c.h * 100) }) : el("span", { class: "end", style: `left:calc(${right}% + 8px)`, text: num(c.h * 100) }));
+      kids.push(el("span", { class: "end", style: `right:calc(${100 - left}% + 8px)`, text: String(lo) }));
+      kids.push(right > 88 && right - left > 12 ? el("span", { class: "end in", style: `right:calc(${100 - right}% + 8px)`, text: String(hi) }) : el("span", { class: "end", style: `left:calc(${right}% + 8px)`, text: String(hi) }));
     }
     s.replaceChildren(...kids);
   }
@@ -146,7 +155,7 @@ function drawBeliefs(p) {
 const STEPS = [[0.3, "#ece9f8"], [0.45, "#cfc9ee"], [0.6, "#aba2e2"], [0.75, "#6457c4"], [0.9, "#453a9f"], [Infinity, "#2a2263"]];
 const tone = (h) => STEPS.findIndex(([limit]) => h < limit);
 function buildMap() {
-  const head = el("tr", {}, el("th", { scope: "col", text: "KI-Anteil" }), ...MAP_G.map((g) => el("th", { scope: "col", text: (g > 0 ? "+" : "") + num(g) + " %" })));
+  const head = el("tr", {}, el("th", { scope: "col", text: "KI 2027" }), ...MAP_G.map((g) => el("th", { scope: "col", text: (g > 0 ? "+" : "") + num(g) + " %" })));
   const body = [...MAP_A].reverse().map((a) => el("tr", {}, el("th", { scope: "row", text: a + " %" }), ...MAP_G.map((g) => {
     const b = el("button", { type: "button", "data-g": g, "data-a": a });
     b.addEventListener("click", () => toggleVoice(g, a));
@@ -155,6 +164,7 @@ function buildMap() {
   $("map").append(el("thead", {}, head), el("tbody", {}, ...body));
 }
 function toggleVoice(g, a) {
+  state.example = false;
   const i = state.voices.findIndex((v) => v[0] === g && v[1] === a);
   if (i >= 0) state.voices.splice(i, 1);
   else { if (state.voices.length >= NAMES.length) state.voices.shift(); state.voices.push([g, a]); }
@@ -162,73 +172,78 @@ function toggleVoice(g, a) {
 }
 function drawMap(p) {
   for (const b of $("map").querySelectorAll("button")) {
-    const g = +b.dataset.g, a = +b.dataset.a, q = { ...p, growth: g / 100, ai: a / 100 }, top = best(q), step = tone(top.hire);
-    const dia = isDiamond(simulate(q, top.hire)[4].shape), voice = state.voices.findIndex((v) => v[0] === g && v[1] === a);
+    const g = +b.dataset.g, a = +b.dataset.a, q = { ...p, growth: g / 100, ai27: a / 100 }, top = best(q), step = tone(top.hire);
+    const voice = state.voices.findIndex((v) => v[0] === g && v[1] === a);
     b.style.background = STEPS[step][1]; b.style.color = step < 3 ? "#1d1842" : "#fff";
     b.replaceChildren(num(top.hire * 100));
-    if (dia) b.append(el("span", { class: "dia" }));
     if (voice >= 0) b.append(el("span", { class: "tag", text: NAMES[voice] }));
     b.setAttribute("aria-pressed", voice >= 0);
-    b.setAttribute("aria-label", `Wachstum ${num(g)} Prozent, KI ${a} Prozent, beste Zahl ${pct(top.hire)}${dia ? ", 2031 eine Raute" : ""}${voice >= 0 ? ", Stimme " + NAMES[voice] : ""}`);
+    b.setAttribute("aria-label", `Wachstum ${num(g)} Prozent, KI 2027 ${a} Prozent, beste Zahl ${pct(top.hire)}${voice >= 0 ? ", Einschätzung " + NAMES[voice] : ""}`);
   }
 }
 function drawVoices(p) {
   const v = state.voices, list = $("voiceList");
   $("clearVoices").hidden = $("useCommon").hidden = !v.length;
-  if (!v.length) { $("commonOut").textContent = "offen"; $("commonText").textContent = "Noch keine Stimme. Ein Klick auf ein Feld setzt die erste."; list.replaceChildren(); return null; }
-  const c = common(v.map(([g, a]) => ({ ...p, growth: g / 100, ai: a / 100 }))), tops = c.tops.map((t) => t.hire);
+  $("exampleNote").hidden = !state.example;
+  if (!v.length) { $("commonOut").textContent = "offen"; $("commonText").textContent = "Noch keine Einschätzung. Ein Klick auf ein Feld setzt die erste."; list.replaceChildren(); return null; }
+  const c = common(v.map(([g, a]) => ({ ...p, growth: g / 100, ai27: a / 100 }))), tops = c.tops.map((t) => t.hire);
   lastCommon = c;
   $("commonOut").textContent = pct(c.hire);
-  $("commonText").textContent = v.length === 1 ? "Mit nur einer Stimme ist das ihre beste Zahl."
-    : c.worst < 5000 ? "Die Stimmen liegen so nah beieinander, dass sich der Streit für diese Entscheidung nicht lohnt."
-    : `Die Vorstellungen reichen von ${pct(Math.min(...tops))} bis ${pct(Math.max(...tops))}. Mit ${pct(c.hire)} verliert keine Stimme mehr als ${mio(c.worst)} bis 2034.`;
-  list.replaceChildren(...v.map(([g, a], i) => el("li", {}, el("b", { text: NAMES[i] }), el("span", { text: `${g > 0 ? "+" : ""}${num(g)} % Wachstum, ${a} % KI. Für sich beste Zahl ${pct(tops[i])}, Verlust mit der gemeinsamen Zahl ${mio(c.losses[i])}.` }))));
+  $("commonText").textContent = v.length === 1 ? "Mit nur einer Einschätzung ist das ihre beste Zahl."
+    : c.worst < CLOSE ? "Die Einschätzungen liegen so nah beieinander, dass sich der Streit für 2027 nicht lohnt."
+    : `Die Einschätzungen reichen von ${pct(Math.min(...tops))} bis ${pct(Math.max(...tops))}. Mit ${pct(c.hire)} verliert die Einheit höchstens ${mio(c.worst)}, egal wer recht behält.`;
+  list.replaceChildren(...v.map(([g, a], i) => el("li", {}, el("b", { text: NAMES[i] }), el("span", { text: `${g > 0 ? "+" : ""}${num(g)} % Wachstum, ${a} % KI. Eigene beste Zahl ${pct(tops[i])}. ${c.losses[i] < 50 ? "Die gemeinsame Zahl kostet hier nichts." : `Die gemeinsame Zahl kostet hier ${mio(c.losses[i])}.`}` }))));
   return c;
 }
 
-/* ---------- Zwei Rauten ---------- */
+/* ---------- Zwei Zukünfte ---------- */
 function drawShapes(id, over) {
-  const p = { ...DEFAULTS, ...over }, rows = simulate(p, best(p).hire);
+  const p = { ...DEFAULTS, ...over }, rows = simulate(p, best(p).hire), today = startShape(p)[0][0];
   $(id).replaceChildren(...rows.map((r) => {
-    const s = three(r.shape), k = 60 / 640;
+    const s = three(r.shape), k = 60 / 740, dia = isDiamond(r.shape);
     const bars = [2, 1, 0].map((l, i) => `<rect x="${(30 - (s[l] * k) / 2).toFixed(1)}" y="${i * 31}" width="${(s[l] * k).toFixed(1)}" height="28" rx="3" fill="${l === 0 ? "#5b4fc0" : "#a59ddd"}"/>`).join("");
-    const box = el("div", isDiamond(r.shape) ? { class: "is-dia" } : {});
-    box.innerHTML = `<svg viewBox="0 0 60 92" role="img" aria-label="${r.year}: Einstieg ${num(s[0])}, Mitte ${num(s[1])}, Leitung ${num(s[2])}, ${isDiamond(r.shape) ? "Raute" : "Pyramide"}">${bars}</svg><span>${r.year}</span><span>${isDiamond(r.shape) ? "Raute" : "&nbsp;"}</span>`;
+    const box = el("div", dia ? { class: "is-dia" } : {});
+    box.innerHTML = `<svg viewBox="0 0 60 92" role="img" aria-label="${r.year}: Einstieg ${num(s[0])}, Mitte ${num(s[1])}, Leitung ${num(s[2])}, ${dia ? "Raute" : "Pyramide"}">${bars}</svg><span>${r.year}</span><span class="pc">${pct(r.graduates / today)}</span><span>${dia ? "Raute" : "&nbsp;"}</span>`;
     return box;
   }));
 }
 
 /* ---------- Vorlage ---------- */
-function priceNote(moved, P) {
-  const names = { juniorPrice: "der Tagessatz für Einstiegsarbeit", fixedPrice: "der Anteil an Festpreisen", passOn: "der Rabatt an Kunden" };
-  const strong = Object.keys(names).filter((k) => moved[k] >= 5), join = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " und " + a.at(-1) : a[0]);
-  if (!strong.length) return [el("h3", { text: "Worüber wir nicht streiten müssen" }), P("Vertragsform, Kundenrabatt und Tagessatz ändern den Deckungsbeitrag, aber kaum die Zahl der Einstellungen. Sie gehören in die Preisrunde.")];
-  const most = Math.max(...strong.map((k) => moved[k])), text = join(strong.map((k) => names[k]));
-  return [el("h3", { text: "Was wir vorher klären müssen" }), P(`Bei diesen Annahmen ${strong.length > 1 ? "zählen" : "zählt"} auch ${text}. Je nach Einschätzung verschiebt sich die beste Zahl um bis zu ${num(most)} Prozentpunkte.`)];
-}
+const join = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " und " + a.at(-1) : a[0]);
+// Unter 15 Punkten Ausschlag kann eine Annahme für 2027 warten.
+const matters = (m) => Math.round((m.hi - m.lo) * 100) >= 15;
 function drawMemo(p, rows, top, c, moved) {
-  const today = startShape(p)[0][0], h = state.hire, b = state.beliefs, first = rows[0].graduates;
-  const alt = (o) => pct(best({ ...p, ...o }).hire);
-  const slow = b.growth - 0.03, fast = Math.min(0.9, b.ai * 2 || 0.1), yearly = (x) => num((x * 100) / p.aiRamp, 0);
+  const start = startShape(p), today = start[0][0], size = start.flat().reduce((x, y) => x + y, 0), b = state.beliefs, h = state.hire, now = rows.at(-1).total;
+  const alt = (o) => pct(best({ ...p, ...o }).hire), points = (k) => Math.round((moved[k].hi - moved[k].lo) * 100);
   const own = Object.keys(state.own).length ? "mit eigenen Werten je Stufe" : "mit öffentlichen Durchschnittswerten je Stufe";
-  const HEAD = ["Messwert", "Annahme", "Alarm", "Beste Zahl dann"];
-  const row = (...cells) => el("tr", {}, ...cells.map((text, i) => el("td", { text, "data-l": HEAD[i] })));
+  const HEAD = ["Wert für 2027", "Annahme", "Woher er kommen kann", "Kommt es anders"];
+  const row = (...cells) => el("tr", {}, ...cells.map((text, i) => el("td", { text, "data-l": ["", "Annahme", "Quelle", "Sonst"][i] })));
   const P = (text, cls) => el("p", cls ? { text, class: cls } : { text });
+  const loss = top.total - now, off = (d) => (Math.round((h + d) * 100) < 0 ? null : now - result(p, h + d));
+  const side = [[-0.2, "weniger"], [0.2, "mehr"]].map(([d, w]) => [off(d), w]).filter(([x]) => x !== null && x > 0).map(([x, w]) => `20 Punkte ${w} kosten ${mio(x)}`);
   const kids = [
     el("h3", { text: "Beschlussvorschlag" }),
-    P(`Für 2027 stellen wir ${pct(h)} des heutigen Jahrgangs ein. Das sind ${num(first)} statt ${num(today)} Einsteiger je ${num(rows[0].have.reduce((x, y) => x + y, 0) - first + today)} Beraterinnen und Berater. Die Zahl für 2028 legen wir erst fest, wenn die drei Messwerte unten vorliegen.`, "ask"),
+    P(`Für 2027 stellen wir ${num(rows[0].graduates)} Absolventen je ${num(size)} Beraterinnen und Berater ein, heute sind es ${num(today)}. Das sind ${pct(h)} von heute. Über 2028 entscheiden wir neu.`, "ask"),
     el("h3", { text: "Warum diese Zahl" }),
-    P(`Wir rechnen mit ${num(b.growth * 100)} % mehr Projektarbeit pro Jahr und damit, dass ${num(b.ai * 100)} % der Einstiegsarbeit bis 2031 wegfallen. Die rechnerisch beste Zahl ist dann ${pct(top.hire)}. ${top.total - rows.at(-1).total < 500 ? "Der Vorschlag entspricht ihr." : `Der Vorschlag kostet bis 2034 ${mio(top.total - rows.at(-1).total)} gegenüber dieser Zahl.`} Ohne Einstellungen läge das Ergebnis ${mio(top.total - result(p, 0))} unter dem besten, mit so vielen wie heute ${mio(top.total - result(p, 1))}.`)
+    P(`Wir rechnen mit ${b.growth ? `${pct(Math.abs(b.growth))} ${b.growth < 0 ? "weniger" : "mehr"}` : "gleich viel"} Projektarbeit, ${Math.round(b.leave * 100) === 100 ? "gleicher Fluktuation wie heute" : `einer Fluktuation von ${pct(b.leave)} des heutigen Werts`} und damit, dass KI 2027 schon ${pct(b.ai27)} der Einstiegsarbeit übernimmt. Die beste Zahl ist dann ${pct(top.hire)}. ${loss < 50 ? "Der Vorschlag entspricht ihr." : `Der Vorschlag kostet bis 2034 ${mio(loss)} gegenüber dieser Zahl.`}${loss < 50 && side.length ? ` ${join(side)}.` : ""}`)
   ];
-  if (c && state.voices.length > 1) kids.push(P(`In der Runde liegen die Einschätzungen zwischen ${pct(Math.min(...c.tops.map((t) => t.hire)))} und ${pct(Math.max(...c.tops.map((t) => t.hire)))}. Mit ${pct(c.hire)} verliert keine davon mehr als ${mio(c.worst)}.`));
-  kids.push(...priceNote(moved, P),
-    el("h3", { text: "Woran wir Ende 2027 merken, dass wir falsch liegen" }),
+  if (c && !state.example && state.voices.length > 1) {
+    const worst = Math.max(...c.views.map((v, k) => c.tops[k].total - result(v, h)));
+    kids.push(P(`Die Einschätzungen in der Runde ergeben ${pct(Math.min(...c.tops.map((t) => t.hire)))} bis ${pct(Math.max(...c.tops.map((t) => t.hire)))}. Mit dem Vorschlag verliert die Einheit höchstens ${mio(worst)}, egal wer recht behält.${worst - c.worst > 50 ? ` Mit ${pct(c.hire)} wären es höchstens ${mio(c.worst)}.` : ""}`));
+  }
+  const later = { ai31: "ob KI die Pyramide bis 2031 zur Raute macht", fixedPrice: "wie viel wir zum Festpreis verkaufen", juniorPrice: "was Einstiegsarbeit künftig kostet", hireable: "wie viele Erfahrene der Markt hergibt" };
+  const keys = Object.keys(later), wait = keys.filter((k) => !matters(moved[k])), ask = keys.filter((k) => matters(moved[k]));
+  if (wait.length) kids.push(el("h3", { text: "Was für 2027 warten kann" }), P(`Für diese Zahl ist zweitrangig, ${join(wait.map((k) => later[k]))}. ${wait.length > 1 ? "Jede dieser Fragen" : "Diese Frage"} verschiebt sie für sich um höchstens ${num(Math.max(1, ...wait.map(points)))} Prozentpunkt${Math.max(...wait.map(points)) > 1 ? "e" : ""}. Für das Ergebnis zählt das trotzdem.`));
+  if (ask.length) kids.push(el("h3", { text: "Was wir zusätzlich klären müssen" }), P(`Bei diesen Annahmen zählt auch, ${join(ask.map((k) => later[k]))}. Die Zahl verschiebt sich dadurch um bis zu ${num(Math.max(...ask.map(points)))} Prozentpunkte.`));
+  const g = b.growth - 0.03, l = b.leave > 1.05 ? 1 : 1.15, a = b.ai27 + 0.05;
+  kids.push(el("h3", { text: "Was wir vor der Sitzung abfragen" }),
     el("table", {}, el("thead", {}, el("tr", {}, ...HEAD.map((t) => el("th", { scope: "col", text: t })))),
       el("tbody", {},
-        row("Wachstum der Projektarbeit 2027", `${num(b.growth * 100)} %`, `${num(slow * 100)} % oder weniger`, alt({ growth: slow })),
-        row("Einstiegsstunden je vergleichbarem Projekt gegenüber heute", `minus ${yearly(b.ai)} %`, `minus ${yearly(fast)} % oder mehr`, alt({ ai: fast })),
-        row("Offene Stellen für Erfahrene, die am Ende besetzt werden", `${num(b.hireable * 100)} %`, "30 % oder weniger", alt({ hireable: Math.min(b.hireable, 0.3) })))),
-    el("p", { class: "note", text: `Gerechnet ${own}, ohne interne Daten von Capgemini. Modell und Quellen auf derselben Seite. Stand 30. Dezember 2026.` }));
+        row("Wachstum der Projektarbeit", pct(b.growth), "Vertrieb, Auftragsbestand und offene Angebote", `Bei ${pct(g)} wären es ${alt({ growth: g })}`),
+        row("Fluktuation, gemessen an heute", pct(b.leave), "HR, Kündigungen und Austrittsgespräche", `Bei ${pct(l)} wären es ${alt({ leave: l })}`),
+        row("Einstiegsarbeit, die KI übernimmt", pct(b.ai27), "Projektleitungen, Stunden aus vergleichbaren Projekten", `Bei ${pct(a)} wären es ${alt({ ai27: a })}`))),
+    P("Ende 2027 vergleichen wir dieselben drei Werte mit dem, was eingetreten ist, und leiten daraus die Zahl für 2028 ab."),
+    el("p", { class: "note", text: `Gerechnet ${own}, ohne interne Daten von Capgemini. Woher die Werte kommen können, ist ein Vorschlag. Stand 30. Dezember 2026.` }));
   $("memo").replaceChildren(...kids);
 }
 
@@ -240,17 +255,22 @@ const COLS = [
   { key: "rate", name: "Tagessatz in €", step: 50, min: 100, max: 10000, scale: 1 },
   { key: "utilisation", name: "Auslastung in %", step: 1, min: 5, max: 100, scale: 100 }
 ];
+// Ohne eigene Köpfe folgt die Spalte „Personen heute“ der Fluktuation und dem bisherigen Wachstum.
+function refreshHeads() {
+  if (state.own.headcount) return;
+  LEVELS.forEach((_, l) => (document.querySelector(`#own [data-k="headcount-${l}"]`).value = COLS[0].get(params(), l)));
+}
 function buildOwn() {
   const show = (c, l) => +(c.get ? c.get(params(), l) : params()[c.key][l] * c.scale).toFixed(1);
   $("own").replaceChildren(el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Stufe" }), ...COLS.map((c) => el("th", { scope: "col", text: c.name })))),
     el("tbody", {}, ...LEVELS.map((name, l) => el("tr", {}, el("th", { scope: "row", text: name }), ...COLS.map((c) => {
-      const i = el("input", { type: "number", min: c.min, max: c.max, step: "any", value: show(c, l), "aria-label": `${c.name}, ${name}`, inputmode: "decimal" });
+      const i = el("input", { type: "number", min: c.min, max: c.max, step: "any", value: show(c, l), "data-k": `${c.key}-${l}`, "aria-label": `${c.name}, ${name}`, inputmode: "decimal" });
       i.addEventListener("change", () => {
         if (i.value === "" || !i.checkValidity()) { i.reportValidity(); return; }
         const cur = c.get ? LEVELS.map((_, k) => c.get(params(), k)) : [...params()[c.key]];
         cur[l] = +i.value / c.scale;
         if (c.key === "headcount" && cur[0] <= 0) { i.setCustomValidity("Im Einstieg muss mindestens eine Person sein."); i.reportValidity(); i.setCustomValidity(""); return; }
-        state.own[c.key] = cur; state.hire = null; schedule();
+        state.own[c.key] = cur; state.hire = null; refreshHeads(); schedule();
       });
       return el("td", {}, i);
     })))));
@@ -278,7 +298,7 @@ function render() {
   if (state.hire === null) state.hire = top.hire;
   const rows = simulate(p, state.hire);
   drawDots(p, rows); drawDecision(p, rows, top); drawMap(p);
-  drawMemo(p, rows, top, drawVoices(p), drawBeliefs(p)); drawYears(rows);
+  drawMemo(p, rows, top, drawVoices(p), drawBeliefs(p, top)); drawYears(rows);
   $("year").value = state.year; $("year").setAttribute("aria-valuetext", String(state.year));
 }
 let queued = false;
@@ -290,15 +310,15 @@ function readHash() {
   const vals = q.get("a").split("_").map(Number);
   if (vals.length === BELIEFS.length && vals.every((v, i) => v >= BELIEFS[i].min && v <= BELIEFS[i].max)) BELIEFS.forEach((b, i) => (state.beliefs[b.key] = vals[i] / 100));
   const h = Number(q.get("e")); if (q.has("e") && h >= 0 && h <= 150) state.hire = h / 100;
-  if (q.has("s")) state.voices = q.get("s").split(".").map((x) => x.split("_").map(Number)).filter(([g, a]) => MAP_G.includes(g) && MAP_A.includes(a)).slice(0, NAMES.length);
+  if (q.has("s")) state.voices = q.get("s").split(".").map((x) => x.split("_").map(Number)).filter(([g, a]) => MAP_G.includes(g) && MAP_A.includes(a)).slice(0, NAMES.length), (state.example = false);
 }
 function link() {
-  const a = BELIEFS.map((b) => Math.round(state.beliefs[b.key] * 100)).join("_"), s = state.voices.map((v) => v.join("_")).join(".");
-  return `${location.origin}${location.pathname}#a=${a}&e=${Math.round(state.hire * 100)}&s=${s}`;
+  const a = BELIEFS.map((b) => Math.round(state.beliefs[b.key] * 100)).join("_"), s = state.example ? "" : "&s=" + state.voices.map((v) => v.join("_")).join(".");
+  return `${location.origin}${location.pathname}#a=${a}&e=${Math.round(state.hire * 100)}${s}`;
 }
 
 buildBeliefs(); buildMap(); buildOwn(); buildSources();
-drawShapes("shapesSlump", { growth: -0.03, ai: 0 }); drawShapes("shapesAi", { growth: 0.05, ai: 0.65 });
+drawShapes("shapesStay", { ai31: 0.1 }); drawShapes("shapesTurn", { ai31: 0.65 });
 let timer = null;
 const stop = () => { clearInterval(timer); timer = null; $("play").textContent = "Jahre abspielen"; };
 $("play").addEventListener("click", () => {
@@ -311,17 +331,19 @@ $("year").addEventListener("input", (e) => { stop(); state.year = +e.target.valu
 $("hire").addEventListener("input", (e) => { state.hire = +e.target.value / 100; schedule(); });
 $("useBest").addEventListener("click", () => { state.hire = null; render(); $("hire").focus(); });
 $("resetBeliefs").addEventListener("click", () => { BELIEFS.forEach((b) => (state.beliefs[b.key] = DEFAULTS[b.key])); state.hire = null; render(); });
-$("useCommon").addEventListener("click", () => { state.hire = lastCommon.hire; render(); $("h-vorlage").focus(); $("vorlage").scrollIntoView(); });
-$("clearVoices").addEventListener("click", () => { state.voices = []; render(); });
+$("useCommon").addEventListener("click", () => { state.example = false; state.hire = lastCommon.hire; render(); $("h-vorlage").focus(); $("vorlage").scrollIntoView(); });
+$("clearVoices").addEventListener("click", () => { state.voices = []; state.example = false; render(); });
 $("resetOwn").addEventListener("click", () => { state.own = {}; state.hire = null; $("startGrowth").value = DEFAULTS.startGrowth * 100; buildOwn(); render(); });
-$("startGrowth").addEventListener("change", (e) => { if (e.target.value === "" || !e.target.checkValidity()) { e.target.reportValidity(); return; } state.own.startGrowth = +e.target.value / 100; state.hire = null; if (!state.own.headcount) buildOwn(); render(); });
+$("startGrowth").addEventListener("change", (e) => { if (e.target.value === "" || !e.target.checkValidity()) { e.target.reportValidity(); return; } state.own.startGrowth = +e.target.value / 100; state.hire = null; refreshHeads(); render(); });
 $("print").addEventListener("click", () => { document.body.classList.add("memo-only"); window.print(); });
 addEventListener("afterprint", () => document.body.classList.remove("memo-only"));
 $("share").addEventListener("click", async (e) => {
   const b = e.currentTarget, old = "Link zu diesem Stand kopieren";
-  try { await navigator.clipboard.writeText(link()); b.textContent = "Link kopiert"; }
-  catch { history.replaceState(null, "", link()); b.textContent = "Link steht jetzt in der Adresszeile"; }
-  setTimeout(() => (b.textContent = old), 2500);
+  // Eigene Werte je Stufe können vertraulich sein und stehen deshalb nie im Link.
+  const own = Object.keys(state.own).length ? ", ohne die eigenen Werte je Stufe" : "";
+  try { await navigator.clipboard.writeText(link()); b.textContent = "Link kopiert" + own; }
+  catch { history.replaceState(null, "", link()); b.textContent = "Link steht jetzt in der Adresszeile" + own; }
+  setTimeout(() => (b.textContent = old), own ? 4500 : 2500);
 });
 let w = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; schedule(); } });
