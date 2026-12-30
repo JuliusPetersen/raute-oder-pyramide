@@ -81,7 +81,11 @@ input[type="range"]::-moz-range-thumb { width: 19px; height: 19px; border-radius
 .swing .bar { position: absolute; top: 14px; height: 18px; background: var(--violet); border-radius: 4px; min-width: 4px; }
 .swing .end { position: absolute; top: 11px; font-size: .92rem; font-weight: 600; white-space: nowrap; }
 .swing .in { color: #fff; }
-.axis { display: flex; justify-content: space-between; font-size: .85rem; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 6px; width: calc((100% - 72px) * 1.35 / 3.3); margin-left: auto; }
+.axis { position: relative; height: 1.9em; font-size: .85rem; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 6px; width: calc((100% - 72px) * 1.35 / 3.3); margin-left: auto; }
+/* Die Balken gehen bis 110 %, deshalb steht 100 % bei 90,9 % der Breite. */
+.axis span { position: absolute; white-space: nowrap; }
+.axis span:nth-child(2) { left: 45.45%; transform: translateX(-50%); }
+.axis span:nth-child(3) { left: 90.9%; transform: translateX(-50%); }
 
 /* Karte */
 .round-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 36px 56px; }

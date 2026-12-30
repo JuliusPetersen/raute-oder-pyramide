@@ -233,7 +233,7 @@ function drawMemo(p, rows, top, c, moved) {
   }
   const later = { ai31: "ob KI die Pyramide bis 2031 zur Raute macht", fixedPrice: "wie viel wir zum Festpreis verkaufen", juniorPrice: "was Einstiegsarbeit künftig kostet", hireable: "wie viele Erfahrene der Markt hergibt" };
   const keys = Object.keys(later), wait = keys.filter((k) => !matters(moved[k])), ask = keys.filter((k) => matters(moved[k]));
-  if (wait.length) kids.push(el("h3", { text: "Was für 2027 warten kann" }), P(`Für diese Zahl ist zweitrangig, ${join(wait.map((k) => later[k]))}. ${wait.length > 1 ? "Jede dieser Fragen" : "Diese Frage"} verschiebt sie für sich um höchstens ${num(Math.max(1, ...wait.map(points)))} Prozentpunkt${Math.max(...wait.map(points)) > 1 ? "e" : ""}. Für das Ergebnis zählt das trotzdem.`));
+  if (wait.length) kids.push(el("h3", { text: "Was für 2027 warten kann" }), P(`Für diese Zahl ist zweitrangig, ${join(wait.map((k) => later[k]))}. ${wait.length > 1 ? "Jede dieser Fragen" : "Diese Frage"} verschiebt sie für sich um höchstens ${num(Math.max(1, ...wait.map(points)))} Prozentpunkt${Math.max(...wait.map(points)) > 1 ? "e" : ""}. Für das Ergebnis zählt das trotzdem.${wait.includes("ai31") ? ` Der Blick auf 2031 kann nur warten, wenn KI 2027 wirklich bei ${num(state.beliefs.ai27 * 100)}\u00a0Prozent liegt.` : ""}`));
   if (ask.length) kids.push(el("h3", { text: "Was wir zusätzlich klären müssen" }), P(`Bei diesen Annahmen zählt auch, ${join(ask.map((k) => later[k]))}. Die Zahl verschiebt sich dadurch um bis zu ${num(Math.max(...ask.map(points)))} Prozentpunkte.`));
   const g = b.growth - 0.03, l = b.leave > 1.05 ? 1 : 1.15, a = b.ai27 + 0.05;
   kids.push(el("h3", { text: "Was wir vor der Sitzung abfragen" }),
