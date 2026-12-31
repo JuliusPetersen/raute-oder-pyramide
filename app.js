@@ -1,6 +1,6 @@
-import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, nearBest, closeTo, common, result, isDiamond, spread, stakes, SPANS } from "./model.js";
+import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, nearBest, closeTo, common, result, isDiamond, median, shortfall, spread, stakes, SPANS } from "./model.js";
 import { SOURCES } from "./sources.js";
-import { QUESTIONS, MAX_ANSWERS, cleanLabel, read, write } from "./answers.js";
+import { QUESTIONS, MAX_ANSWERS, cleanLabel, parse, read, tokens, write } from "./answers.js";
 import { lookBack } from "./history.js";
 
 const $ = (id) => document.getElementById(id);
@@ -27,15 +27,20 @@ export const BELIEFS = [
 ].map((b) => ({ ...b, low: SPANS[b.key][0], high: SPANS[b.key][1], unit: b.unit || "" }));
 const MAP_G = [-4, -1, 2, 5, 8, 11, 14, 17], MAP_A = [0, 5, 10, 15, 20, 25];
 const NAMES = "ABCDEFGHIJ";
-// Antworten in der Reihenfolge der Fragen: Nachfrage, Fluktuation, KI 2027, KI bis 2031.
-const EXAMPLE = [{ values: [2, 105, 10, 65], name: "Beispiel Delivery" }, { values: [3, 100, 5, 25], name: "Beispiel HR" }, { values: [8, 95, 0, 10], name: "Beispiel Vertrieb" }];
+// Antworten in der Reihenfolge der Fragen: Nachfrage, Fluktuation, KI 2027, KI bis 2031, Near- und Offshore. null heißt ausgelassen, sure nennt die Fragen mit eigenen Zahlen.
+const EXAMPLE = [{ values: [2, null, 10, 65, 5], sure: [2], name: "Beispiel Delivery" }, { values: [3, 100, 5, 25, null], sure: [1], name: "Beispiel HR" }, { values: [8, 95, 0, 10, 0], sure: [0], name: "Beispiel Vertrieb" }];
 
 const state = { beliefs: Object.fromEntries(BELIEFS.map((b) => [b.key, DEFAULTS[b.key]])), own: {}, hire: null, year: START_YEAR, voices: EXAMPLE, example: true, signed: 0 };
 readHash();
 const params = () => ({ ...DEFAULTS, ...state.own, ...state.beliefs });
-const view = (p, { values: [g, l, a, z] }) => ({ ...p, growth: g / 100, leave: l / 100, ai27: a / 100, ai31: Math.max(a, z) / 100 });
+// Wer eine Frage auslässt, bekommt dort den mittleren Wert der anderen. Hat niemand geantwortet, gilt der Regler unten.
+const views = (p) => {
+  const mid = QUESTIONS.map((q, i) => { const a = state.voices.map((v) => v.values[i]).filter((x) => x !== null); return a.length ? median(a) / 100 : p[q.key]; });
+  return state.voices.map((v) => { const o = { ...p }; QUESTIONS.forEach((q, i) => (o[q.key] = v.values[i] === null ? mid[i] : v.values[i] / 100)); o.ai31 = Math.max(o.ai27, o.ai31); return o; });
+};
 const called = (v, i) => v.name || `Antwort ${NAMES[i]}`;
-const near = (p) => join(nearBest(p).map(([a, b]) => (a === b ? num(a * 100) : `${num(a * 100)} bis ${num(b * 100)}`))) + "\u00a0%";
+const spans = (list) => join(list.map(([a, b]) => (a === b ? num(a * 100) : `${num(a * 100)} bis ${num(b * 100)}`))) + "\u00a0%";
+const near = (p) => spans(nearBest(p));
 const nearest = (list, x) => list.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
 
 /* ---------- Punkte ---------- */
@@ -103,19 +108,26 @@ function drawDecision(p, rows, top) {
   if (document.activeElement !== $("size")) $("size").value = Math.round(startShape(p).flat().reduce((x, y) => x + y, 0));
 }
 
+/* ---------- Die Rechnung für 2027 ---------- */
+// Oben auf der Seite, immer mit den Startwerten.
+const GROWTHS = [0, 3, 5, 7, 12];
+function drawStart() {
+  const s = shortfall(DEFAULTS), parts = [["stay", s.stay], ["help", s.help], ["open", s.open]];
+  $("gapBar").replaceChildren(...parts.map(([cls, n]) => el("span", { class: cls, style: `flex:${n.toFixed(1)}` })));
+  const row = (name, note, ai31) => el("tr", {}, el("th", { scope: "row" }, el("b", { text: name }), el("span", { text: note })), ...GROWTHS.map((g) => el("td", g === 3 ? { class: "base" } : {}, num(best({ ...DEFAULTS, growth: g / 100, ai31 }).hire * 100))));
+  $("cases").replaceChildren(el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Wachstum 2027" }), ...GROWTHS.map((g) => el("th", { scope: "col", text: `${g}\u00a0%` })))),
+    el("tbody", {}, row("Pyramide bleibt", "KI übernimmt bis 2031 nur 10 %", 0.1), row("Raute kommt", "KI übernimmt bis 2031 sogar 65 %", 0.65)));
+}
+
 /* ---------- Streit und Kosten ---------- */
-// Links der Abstand der Erwartungen, rechts die Kosten. Sortiert nach Abstand, damit man sieht, ob die Kosten folgen.
+// Links der Abstand der Antworten, rechts die Kosten. Sortiert nach Abstand, damit man sieht, ob die Kosten folgen.
 function drawDuel(box, items, close) {
   const wide = Math.max(1, ...items.map((x) => x.gap)), dear = Math.max(close, ...items.map((x) => x.cost));
-  box.replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Spanne der Erwartungen", "Frage", "Ein Irrtum kostet bis zu"].map((text) => el("th", { scope: "col", text })))),
+  box.replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Abstand der Antworten", "Frage", "Ein Irrtum kostet bis zu"].map((text) => el("th", { scope: "col", text })))),
     el("tbody", {}, ...[...items].sort((a, b) => b.gap - a.gap || b.cost - a.cost).map((x) => el("tr", x.cost < close ? { class: "wait" } : {},
-      el("td", { class: "gap" }, el("div", {}, el("span", { class: "says", text: x.gap ? `${num(x.gap)} Punkt${x.gap === 1 ? "" : "e"}` : "einig" }), el("span", { class: "bar", "aria-hidden": "true", style: `width:calc((100% - 92px) * ${(x.gap / wide).toFixed(3)})` }))),
-      el("th", { scope: "row" }, el("b", { text: x.name }), el("span", { text: x.range })),
+      el("td", { class: "gap" }, el("div", {}, el("span", { class: "says", text: x.gap ? points(x.gap) : "einig" }), el("span", { class: "bar", "aria-hidden": "true", style: `width:calc((100% - 92px) * ${(x.gap / wide).toFixed(3)})` }))),
+      el("th", { scope: "row" }, el("b", { text: x.name }), el("span", { text: x.range }), ...(x.has ? [el("span", { class: "has", text: x.has })] : [])),
       el("td", { class: "cost" }, el("div", {}, el("span", { class: "bar", "aria-hidden": "true", style: `width:calc((100% - 92px) * ${(x.cost / dear).toFixed(3)})` }), el("span", { class: x.cost < 50 ? "says free" : "says", text: x.cost < 50 ? "nichts" : mio(x.cost) }))))))));
-}
-function drawStart() {
-  const top = best(DEFAULTS);
-  drawDuel($("duelStart"), QUESTIONS.map((q) => { const [low, high] = SPANS[q.key]; return { name: q.name, gap: high - low, range: between(q, low, high), cost: spread(DEFAULTS, { key: q.key, low, high }, top.hire).cost }; }), closeTo(DEFAULTS));
 }
 
 /* ---------- Annahmen ---------- */
@@ -147,7 +159,7 @@ function drawBeliefs(p, top) {
   for (const b of BELIEFS) {
     const id = "b-" + b.key, v = Math.round(state.beliefs[b.key] * 100);
     $(id).value = v; $(id + "-v").textContent = num(v) + "\u00a0%" + b.unit; $(id).setAttribute("aria-valuetext", num(v) + " Prozent");
-    const m = (moved[b.key] = spread(p, b, top.hire)), lo = Math.round(m.lo * 100), hi = Math.round(m.hi * 100);
+    const m = (moved[b.key] = spread(p, b)), lo = Math.round(m.lo * 100), hi = Math.round(m.hi * 100);
     const s = $(id + "-s"), same = lo === hi;
     s.setAttribute("aria-label", same ? `Zwischen ${b.low} und ${b.high} Prozent bleibt die beste Zahl bei ${lo} Prozent` : `Zwischen ${b.low} und ${b.high} Prozent liegt die beste Zahl bei ${lo} bis ${hi} Prozent`);
     s.title = `Bei ${b.low} % ist die beste Zahl ${pct(m.first)}, bei ${b.high} % ist sie ${pct(m.last)}`;
@@ -177,19 +189,20 @@ function buildMap() {
   })));
   $("map").append(el("thead", {}, head), el("tbody", {}, ...body));
 }
-const inCell = (v, g, a) => nearest(MAP_G, v.values[0]) === g && nearest(MAP_A, v.values[2]) === a;
+const inCell = (v, g, a) => nearest(MAP_G, v.growth * 100) === g && nearest(MAP_A, v.ai27 * 100) === a;
 function toggleVoice(g, a) {
   // Die erfundenen Beispiele verschwinden mit der ersten echten Eingabe.
-  const b = state.beliefs, kept = state.example ? [] : state.voices, at = kept.findLastIndex((v) => inCell(v, g, a));
+  const b = state.beliefs, kept = state.example ? [] : state.voices, at = state.example ? -1 : views(params()).findLastIndex((v) => inCell(v, g, a));
   if (at < 0 && kept.length >= MAX_ANSWERS) { $("pasteState").textContent = `Mehr als ${MAX_ANSWERS} Antworten passen nicht. Bitte erst eine entfernen.`; return; }
-  state.voices = at < 0 ? [...kept, { values: [g, Math.round(b.leave * 100), a, Math.max(a, Math.round(b.ai31 * 100))], name: "" }] : kept.filter((_, i) => i !== at);
+  state.voices = at < 0 ? [...kept, { values: [g, Math.round(b.leave * 100), a, Math.max(a, Math.round(b.ai31 * 100)), Math.round(b.offshore * 100)], sure: [], name: "" }] : kept.filter((_, i) => i !== at);
   state.example = false;
   schedule();
 }
 function drawMap(p) {
+  const at = views(p);
   for (const b of $("map").querySelectorAll("button")) {
     const g = +b.dataset.g, a = +b.dataset.a, q = { ...p, growth: g / 100, ai27: a / 100 }, top = best(q), step = tone(top.hire);
-    const here = state.voices.map((v, i) => (inCell(v, g, a) ? NAMES[i] : "")).join("");
+    const here = at.map((v, i) => (inCell(v, g, a) ? NAMES[i] : "")).join("");
     b.style.background = STEPS[step][1]; b.style.color = step < 3 ? "#1d1842" : "#fff";
     b.replaceChildren(num(top.hire * 100));
     if (here) b.append(el("span", { class: "tag", text: here }));
@@ -203,13 +216,13 @@ function drawVoices(p) {
   $("exampleNote").hidden = !state.example;
   $("agendaBox").hidden = v.length < 2;
   if (!v.length) { $("commonOut").textContent = "offen"; $("commonText").textContent = "Noch keine Antwort. Ein Klick auf ein Feld setzt die erste."; list.replaceChildren(); return null; }
-  const c = common(v.map((x) => view(p, x)), state.signed), tops = c.tops.map((t) => t.hire), close = closeTo(p), today = startShape(p)[0][0];
+  const c = common(views(p), state.signed), tops = c.tops.map((t) => t.hire), close = closeTo(p), today = startShape(p)[0][0];
   lastCommon = c;
   c.stakes = v.length > 1 ? stakes(c.views) : [];
   const low = Math.min(...tops), high = Math.max(...tops), calm = c.stakes.every((s) => s.cost < close);
   $("commonOut").textContent = pct(c.hire);
   $("commonText").textContent = v.length === 1 ? "Mit nur einer Antwort ist das ihre beste Zahl."
-    : `${low === high ? `Alle Antworten ergeben ${pct(low)}.` : `Einzeln reichen die besten Zahlen von ${pct(low)} bis ${pct(high)}.`} Mit ${pct(c.hire)} verliert die Einheit ${risk(c.worst)}, wenn eine der ${LITTLE[v.length]} Antworten ganz stimmt.${calm ? " Eine lange Debatte lohnt sich nicht." : ""}`;
+    : `${low === high ? `Alle Antworten ergeben ${pct(low)}.` : `Einzeln reichen die besten Zahlen von ${pct(low)} bis ${pct(high)}.`} Mit ${pct(c.hire)} verliert die Einheit ${risk(c.worst)}, wenn eine der ${LITTLE[v.length]} Antworten ganz stimmt. Fast gleich gut sind ${spans(c.range)}.${calm ? "" : bound(c)}${calm ? " Eine lange Debatte lohnt sich nicht." : ""}`;
   if (state.signed) $("commonText").textContent += c.hire <= state.signed ? " Damit ist die Zahl schon vergeben." : ` Davon sind ${pct(state.signed)} vergeben, offen sind noch ${num((c.hire - state.signed) * today)} Einstellungen.`;
   list.replaceChildren(...v.map((x, i) => el("li", {}, el("b", { text: NAMES[i] }), el("span", { text: `${called(x, i)}. Beste Zahl ${pct(tops[i])}, fast gleich gut ${near(c.views[i])}. ${c.losses[i] < 50 ? "Die gemeinsame Zahl kostet hier nichts." : `Die gemeinsame Zahl kostet hier ${mio(c.losses[i])}.`}` }), removeButton(i))));
   drawAgenda(c.stakes, close);
@@ -225,18 +238,24 @@ const asked = Object.fromEntries(QUESTIONS.map((q) => [q.key, q]));
 const between = (q, a, b) => (a === b ? q.say(a) : `${q.say(a).replace(/ von heute$/, "").replace(/ %$/, "")} bis ${q.say(b)}`);
 const range = (s) => between(asked[s.key], Math.round(s.low * 100), Math.round(s.high * 100));
 const LITTLE = ["", "", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn"];
-const shift = (s) => Math.round(s.hi * 100) - Math.round(s.lo * 100);
-const gap = (s) => Math.round(s.high * 100) - Math.round(s.low * 100);
+const name = (s) => asked[s.key].name;
+const points = (x) => { const n = Math.max(1, Math.round(x)); return `${num(n)} Punkt${n === 1 ? "" : "e"}`; };
+// Bei der Fluktuation zählen echte Prozentpunkte im Einstieg, nicht Prozent vom heutigen Wert. Sonst sähe der Abstand viermal so groß aus.
+const gap = (s, p) => Math.round((s.high - s.low) * (s.key === "leave" ? p.attrition[0] : 1) * 1000) / 10;
+const sureOf = (s) => { const i = QUESTIONS.findIndex((q) => q.key === s.key); return state.voices.map((v, k) => (v.sure?.includes(i) ? called(v, k).replace(/^(Test|Beispiel) /, "") : null)).filter(Boolean); };
+// Die Zahl liegt zwischen den beiden Antworten, die am weitesten auseinander sind. Wie viele Leute dasselbe sagen, spielt keine Rolle.
+const bound = (c) => (c.ruling.length < 2 ? "" : ` Die Zahl hängt an ${join(c.ruling.map((i) => called(state.voices[i], i)))}. Mehrheiten zählen dabei nicht.`);
 function drawAgenda(list, close) {
   if (!list.length) return;
-  drawDuel($("agenda"), list.map((s) => ({ name: asked[s.key].name, gap: gap(s), range: range(s), cost: s.cost })), close);
-  $("agendaText").textContent = compare(list, close);
+  const p = params();
+  drawDuel($("agenda"), list.map((s) => ({ name: name(s), gap: gap(s, p), range: range(s), cost: s.cost, has: sureOf(s).length ? `Zahlen von ${join(sureOf(s))}` : "" })), close);
+  $("agendaText").textContent = compare(list, close, p);
 }
 // Sagt in Worten, ob der größte Abstand auch der teuerste ist.
-function compare(list, close) {
-  const dear = list[0], far = [...list].sort((a, b) => gap(b) - gap(a))[0], name = (s) => asked[s.key].name;
+function compare(list, close, p) {
+  const dear = list[0], far = [...list].sort((a, b) => gap(b, p) - gap(a, p))[0];
   if (dear.cost < close) return "Keine der Fragen kostet genug, um lange darüber zu reden.";
-  if (dear.key === far.key || gap(dear) === gap(far)) return `Am meisten hängt an der Frage ${name(dear)}. Dort liegen die Antworten auch am weitesten auseinander.`;
+  if (dear.key === far.key || gap(dear, p) === gap(far, p)) return `Am meisten hängt an der Frage ${name(dear)}. Dort liegen die Antworten auch am weitesten auseinander.`;
   return `Am weitesten liegen die Antworten bei der Frage ${name(far)} auseinander. Mehr Geld hängt aber an der Frage ${name(dear)}, nämlich bis zu ${mio(dear.cost)}.`;
 }
 
@@ -262,51 +281,64 @@ function drawBack() {
 
 /* ---------- Vorlage ---------- */
 const join = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " und " + a.at(-1) : a[0]);
-const WHO = { growth: "Vertrieb, Auftragsbestand und offene Angebote", leave: "HR, Kündigungen und Austrittsgespräche", ai27: "Projektleitungen, Stunden aus vergleichbaren Projekten", ai31: "Weiß niemand sicher, jedes Jahr neu fragen" };
+const WHO = { growth: "Vertrieb, Auftragsbestand und offene Angebote", leave: "HR, Kündigungen und Austrittsgespräche", ai27: "Projektleitungen, Stunden aus vergleichbaren Projekten", offshore: "Ihr entscheidet das selbst", ai31: "Weiß niemand sicher, jedes Jahr neu fragen" };
+const CHECK = { growth: "Vertrieb", leave: "HR", ai27: "Projektleitungen", offshore: "Executive Committee", ai31: "CEO Office" };
 const invented = () => state.voices.some((v) => /^(Test|Beispiel) /.test(v.name));
 let lastMemo = null;
 function drawMemo(p, rows, top, c, moved) {
-  const close = closeTo(p), matters = (m) => m.cost >= close;
-  const start = startShape(p), today = start[0][0], size = start.flat().reduce((x, y) => x + y, 0), b = state.beliefs, h = state.hire, now = rows.at(-1).total;
-  const alt = (o) => pct(best({ ...p, ...o }).hire);
-  const own = Object.keys(state.own).some((k) => k !== "total") ? "mit eigenen Werten je Stufe" : "mit öffentlichen Werten je Stufe", day = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  const close = closeTo(p), matters = (m) => m.cost >= close, day = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  const start = startShape(p), today = start[0][0], size = start.flat().reduce((x, y) => x + y, 0), b = state.beliefs, h = state.hire, heads = (x) => num(x * today);
+  const alt = (o) => pct(best({ ...p, ...o }).hire), own = Object.keys(state.own).some((k) => k !== "total") ? "mit eigenen Werten je Stufe" : "mit öffentlichen Werten je Stufe";
   const P = (text, cls) => el("p", cls ? { text, class: cls } : { text }), H = (text) => el("h3", { text });
-  const grid = (cls, head, short, body) => el("table", { class: cls }, el("thead", {}, el("tr", {}, ...head.map((t) => el("th", { scope: "col", text: t })))), el("tbody", {}, ...body.map((cells) => el("tr", {}, ...cells.map((text, i) => el("td", { text, "data-l": short[i] }))))));
-  const loss = top.total - now, off = (d) => (Math.round((h + d) * 100) < 0 ? null : now - result(p, h + d));
-  const side = [[-0.2, "weniger"], [0.2, "mehr"]].map(([d, w]) => [off(d), w]).filter(([x]) => x !== null && x > 0).map(([x, w]) => `20 Punkte ${w} kosten ${mio(x)}`);
-  const ask = `Für 2027 stellen wir ${num(rows[0].graduates)} Absolventen bei ${num(size)} Beraterinnen und Beratern ein, heute sind es ${num(today)}. Das sind ${pct(h)} von heute. Über 2028 entscheiden wir neu.${state.signed ? ` Unterschrieben sind schon ${num(state.signed * today)}, offen ${h > state.signed ? `sind noch ${num((h - state.signed) * today)}` : "ist nichts mehr"}.` : ""}`;
-  const byHand = `Wir rechnen mit ${b.growth ? `${pct(Math.abs(b.growth))} ${b.growth < 0 ? "weniger" : "mehr"}` : "gleich viel"} Projektarbeit, ${Math.round(b.leave * 100) === 100 ? "gleicher Fluktuation wie heute" : `einer Fluktuation von ${pct(b.leave)} des heutigen Werts`} und damit, dass KI 2027 schon ${pct(b.ai27)} der Einstiegsarbeit übernimmt. Die beste Zahl ist dann ${pct(top.hire)}, fast gleich gut sind ${near(p)}. ${loss < 50 ? "Der Vorschlag entspricht der besten Zahl." : `Der Vorschlag bringt bis 2034 ${mio(loss)} weniger.`}${loss < 50 && side.length ? ` ${join(side)}.` : ""}`;
-  const next = "Mitte 2027 vergleichen wir diese Werte mit dem, was bis dahin eingetreten ist. Dann nehmen wir auch die Frage nach der Raute wieder auf und legen die Zahl für 2028 fest.";
-  const kids = [H("Beschlussvorschlag"), P(ask, "ask"), H("Warum diese Zahl")];
-  const notes = `Gerechnet ${own}. Verglichen wird der Deckungsbeitrag von 2027 bis 2034.`;
+  const grid = (cls, head, body, hot = -1) => el("table", { class: cls }, el("thead", {}, el("tr", {}, ...head.map((t) => el("th", { scope: "col", text: t })))), el("tbody", {}, ...body.map((cells, k) => el("tr", k === hot ? { class: "hot" } : {}, ...cells.map((text, i) => el("td", { text, "data-l": i ? head[i] : "" }))))));
   const round = c && !state.example && state.voices.length > 1, fake = round && invented() ? " Enthält erfundene Testantworten." : "";
-  let table, why = byHand, bars = BELIEFS.map((x) => [x.name, moved[x.key]]), barTitle = "So weit wandert die beste Zahl, wenn sich nur diese Annahme ändert, in Prozent der heutigen Einstellungen";
+
+  const ask = `Für 2027 stellen wir ${heads(h)} Absolventen bei ${num(size)} Beraterinnen und Beratern ein, heute sind es ${num(today)}. Das sind ${pct(h)} von heute. Über 2028 entscheiden wir neu.${state.signed ? ` Unterschrieben sind schon ${heads(state.signed)}, offen ${h > state.signed ? `sind noch ${heads(h - state.signed)}` : "ist nichts mehr"}.` : ""}`;
+  const next = "Mitte 2027 vergleichen wir diese Werte mit dem, was bis dahin eingetreten ist. Dann nehmen wir auch die Frage nach der Raute wieder auf und legen die Zahl für 2028 fest.";
+
+  // Was kosten die anderen Möglichkeiten? Mit Antworten zählt der größte Verlust über alle, sonst der Abstand zur besten Zahl.
+  const lossAt = round ? (x) => Math.max(...c.views.map((v, k) => c.tops[k].total - result(v, x))) : (x) => top.total - result(p, x);
+  const choices = [[0, "Keine Einstellungen"], [h - 0.2, "20 Punkte weniger"], [h, "Vorschlag"], [h + 0.2, "20 Punkte mehr"], [1, "So viele wie heute"]].map(([x, n]) => [Math.round(x * 100), n])
+    .filter(([x], i, a) => x >= 0 && x <= 150 && (i === 2 || (x !== a[2][0] && a.findIndex((y) => y[0] === x) === i))).sort((x, y) => x[0] - y[0]);
+  const lossHead = round ? "Größter Verlust bis 2034" : "Verlust bis 2034", hot = choices.findIndex(([, n]) => n === "Vorschlag");
+  const options = { head: ["Möglichkeit", "Absolventen", "Von heute", lossHead], rows: choices.map(([x, n]) => { const loss = lossAt(x / 100); return [n, heads(x / 100), `${num(x)}\u00a0%`, loss < 50 ? "keiner" : mio(loss)]; }), hot };
+
+  const kids = [H("Beschlussvorschlag"), P(ask, "ask")];
+  let side, bars, barTitle, table;
   if (round) {
-    const worst = Math.max(...c.views.map((v, k) => c.tops[k].total - result(v, h))), hires = c.tops.map((t) => t.hire);
-    why = `Wir haben vorab ${LITTLE[state.voices.length]} Einschätzungen eingeholt. ${Math.min(...hires) === Math.max(...hires) ? `Alle ergeben ${pct(hires[0])}.` : `Einzeln ergeben sie beste Zahlen von ${pct(Math.min(...hires))} bis ${pct(Math.max(...hires))}.`} Mit ${pct(h)} verliert die Einheit bis 2034 ${risk(worst)}, wenn eine davon ganz stimmt.${worst - c.worst > 50 ? ` Mit ${pct(c.hire)} wären es höchstens ${mio(c.worst)}.` : ""}`;
-    bars = c.stakes.map((s) => [asked[s.key].name, s]); barTitle = "So weit wandert die beste Zahl zwischen den Antworten auf diese Frage, in Prozent der heutigen Einstellungen";
-    kids.push(P(why));
-    const talk = c.stakes.filter((s) => s.cost >= close), rest = c.stakes.filter((s) => s.cost < close), name = (s) => asked[s.key].name;
-    const later = (list) => (list.length ? ` Bis nach der Entscheidung ${list.length > 1 ? "können die Fragen" : "kann die Frage"} ${join(list.map(name))} warten.` : "");
-    const first = talk.length ? `${compare(c.stakes, close)} Damit fangen wir an.${later(rest)}` : "Die Antworten liegen so nah beieinander, dass die Zahl ohne lange Debatte feststehen kann.";
-    const body = c.stakes.map((s) => [name(s), range(s), gap(s) ? `${num(gap(s))} Punkte` : "einig", s.cost < 50 ? "nichts" : mio(s.cost), WHO[s.key]]);
-    kids.push(H("Worüber wir reden müssen"), P(first), grid("talk", ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], ["", "Antworten", "Abstand", "Kostet", "Quelle"], body), P(next));
-    table = { title: talk.length ? `Zuerst ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], rows: body, widths: [2.2, 2.4, 2.2, 2.2, 3.1], close: `${compare(c.stakes, close)}${talk.length ? later(rest) : ""}`, notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
+    const worst = lossAt(h), hires = c.tops.map((t) => t.hire), low = Math.min(...hires), high = Math.max(...hires);
+    const why = `Wir haben vorab ${LITTLE[state.voices.length]} Einschätzungen eingeholt. ${low === high ? `Alle ergeben ${pct(low)}.` : `Einzeln ergeben sie beste Zahlen von ${pct(low)} bis ${pct(high)}.`} Mit ${pct(h)} verliert die Einheit bis 2034 ${risk(worst)}, wenn eine davon ganz stimmt.${worst - c.worst > 50 ? ` Mit ${pct(c.hire)} wären es höchstens ${mio(c.worst)}.` : ` Fast gleich gut sind ${spans(c.range)}.`}`;
+    const talk = c.stakes.filter((s) => s.cost >= close), rest = c.stakes.filter((s) => s.cost < close);
+    const later = rest.length ? ` Bis nach der Entscheidung ${rest.length > 1 ? "können die Fragen" : "kann die Frage"} ${join(rest.map(name))} warten.` : "";
+    const first = talk.length ? `${compare(c.stakes, close, p)} Damit fangen wir an.${later}` : "Die Antworten liegen so nah beieinander, dass die Zahl ohne lange Debatte feststehen kann.";
+    const says = (s) => (gap(s, p) ? points(gap(s, p)) : "einig"), costs = (s) => (s.cost < 50 ? "nichts" : mio(s.cost)), knows = (s) => (sureOf(s).length ? `${join(sureOf(s))} ${sureOf(s).length > 1 ? "haben" : "hat"} Zahlen` : WHO[s.key]);
+    kids.push(H("Warum diese Zahl"), P(why), grid("options", options.head, options.rows, hot), H("Worüber wir reden müssen"), P(first), grid("talk", ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], c.stakes.map((s) => [name(s), range(s), says(s), costs(s), knows(s)])), P(next));
+    side = { head: "Warum diese Zahl", text: fake ? `Testlauf mit erfundenen Antworten. ${why}` : why };
+    bars = c.stakes.map((s) => [name(s), s]); barTitle = "So weit wandert die beste Zahl zwischen den Antworten auf diese Frage, in Prozent der heutigen Einstellungen";
+    table = { title: talk.length ? `Zuerst ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Kostet bis zu", "Wer prüft", "Bis wann"], widths: [1.25, 1.3, 0.95, 1.2, 1.05],
+      rows: c.stakes.map((s) => [name(s), range(s), costs(s), sureOf(s)[0] || CHECK[s.key], s.cost >= close ? "vor dem Beschluss" : "Mitte 2027"]), close: `${compare(c.stakes, close, p)}${talk.length ? later : ""}`, notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
   } else {
-    kids.push(P(why));
+    const s = shortfall(p), fits = Math.abs(s.open / today - top.hire) <= 0.015;
+    const with_ = `Gerechnet ist mit ${b.growth ? `${pct(Math.abs(b.growth))} ${b.growth < 0 ? "weniger" : "mehr"}` : "gleich viel"} Projektarbeit, ${Math.round(b.leave * 100) === 100 ? "gleicher Fluktuation wie heute" : `einer Fluktuation von ${pct(b.leave)} des heutigen Werts`} und damit, dass KI 2027 schon ${pct(b.ai27)} der Einstiegsarbeit übernimmt. Fast gleich gut wie ${pct(top.hire)} sind ${near(p)}.`;
+    const why = `Im Einstieg gibt es 2027 ${num(s.work)} Stellen. ${num(s.stay)} Leute sind dann noch da, ${num(s.help)} Stellen übernehmen Erfahrene. ${fits ? `Es fehlen also rund ${heads(top.hire)}.` : `Für 2027 allein fehlen also rund ${num(s.open)}. Bis 2034 gerechnet sind ${heads(top.hire)} besser.`}`;
     const later = { ai31: "ob KI die Pyramide bis 2031 zur Raute macht", fixedPrice: "wie viel wir zum Festpreis verkaufen", juniorPrice: "was Einstiegsarbeit künftig kostet", hireable: "wie viele Erfahrene der Markt hergibt" };
     const keys = Object.keys(later), wait = keys.filter((k) => !matters(moved[k])), open = keys.filter((k) => matters(moved[k]));
-    if (wait.length) kids.push(H("Was für 2027 warten kann"), P(`Für die Einstellungen 2027 müssen wir nicht klären, ${join(wait.map((k) => later[k]))}. Ein Irrtum ${wait.length > 1 ? "über eine dieser Fragen" : "darüber"} kostet jeweils weniger als ${mio(close)}. Auf den Gewinn wirkt das trotzdem.${wait.includes("ai31") ? ` Für 2027 selbst rechnen wir mit ${num(b.ai27 * 100)}\u00a0Prozent KI, darauf müssen wir uns einigen.` : ""}`));
+    kids.push(H("Warum diese Zahl"), P(`${why} ${with_}`), grid("options", options.head, options.rows, hot));
+    if (wait.length) kids.push(H("Was für 2027 warten kann"), P(`Für die Einstellungen 2027 müssen wir nicht klären, ${join(wait.map((k) => later[k]))}. Ein Irrtum ${wait.length > 1 ? "über eine dieser Fragen" : "darüber"} kostet jeweils weniger als ${mio(close)}.`));
     if (open.length) kids.push(H("Was wir zusätzlich klären müssen"), P(`Bei diesen Annahmen zählt auch, ${join(open.map((k) => later[k]))}. Ein Irrtum kostet bis zu ${mio(Math.max(...open.map((k) => moved[k].cost)))}.`));
     const g = b.growth - 0.03, l = b.leave > 1.05 ? 1 : 1.15, a = b.ai27 + 0.05, o = b.offshore + 0.05;
-    const body = [["Wachstum der Projektarbeit", pct(b.growth), WHO.growth, `Bei ${pct(g)} wären es ${alt({ growth: g })}`], ["Fluktuation, gemessen an heute", pct(b.leave), WHO.leave, `Bei ${pct(l)} wären es ${alt({ leave: l })}`], ["Einstiegsarbeit, die KI übernimmt", pct(b.ai27), WHO.ai27, `Bei ${pct(a)} wären es ${alt({ ai27: a, ai31: Math.max(a, b.ai31) })}`], ["Einstiegsarbeit, die zusätzlich an Near- und Offshore geht", pct(b.offshore), "Eigene Entscheidung, Planung der Projekte", `Bei ${pct(o)} wären es ${alt({ offshore: o })}`]];
-    const head = ["Wert für 2027", "Annahme", "Woher er kommen kann", "Kommt es anders"];
-    kids.push(H("Was wir vor der Sitzung brauchen"), grid("inputs", head, ["", "Annahme", "Quelle", "Sonst"], body), P(next));
-    table = { title: "Diese vier Werte brauchen wir vor der Sitzung", head, rows: body, widths: [3.8, 1.5, 3.8, 3], close: `Alle antworten einzeln, bevor wir darüber sprechen.${wait.includes("ai31") ? " KI bis 2031 fragen wir mit ab, für 2027 kann sie warten." : ""}`, notes: "Der Fragebogen dafür liegt auf der Seite mit dem Modell." };
+    const need = [["growth", "Wachstum der Projektarbeit", b.growth, g, alt({ growth: g })], ["leave", "Fluktuation, gemessen an heute", b.leave, l, alt({ leave: l })], ["ai27", "Einstiegsarbeit, die KI übernimmt", b.ai27, a, alt({ ai27: a, ai31: Math.max(a, b.ai31) })], ["offshore", "Einstiegsarbeit, die zusätzlich an Near- und Offshore geht", b.offshore, o, alt({ offshore: o })]];
+    kids.push(H("Was wir vor der Sitzung brauchen"), grid("inputs", ["Wert für 2027", "Annahme", "Woher er kommen kann", "Kommt es anders"], need.map(([k, n, now, other, then]) => [n, pct(now), WHO[k], `Bei ${pct(other)} wären es ${then}`])), P(next));
+    side = { head: "Die Rechnung für 2027", sum: [["Stellen im Einstieg", num(s.work)], ["Einsteiger, die bleiben", "−\u2009" + num(s.stay)], ["Erfahrene, die aushelfen", "−\u2009" + num(s.help)], ["Es fehlen rund", num(fits ? top.hire * today : s.open)]], text: fits ? "" : `Bis 2034 gerechnet sind ${heads(top.hire)} besser.` };
+    bars = ["growth", "leave", "ai27", "offshore", "ai31"].map((k) => [BELIEFS.find((x) => x.key === k).name, moved[k]]); barTitle = "So weit wandert die beste Zahl, wenn sich nur diese Annahme ändert, in Prozent der heutigen Einstellungen";
+    table = { title: "Vier Werte müssen vor dem Beschluss geprüft sein", head: ["Wert für 2027", "Annahme", "Wer prüft", "Bis wann"], widths: [2.05, 0.95, 1.6, 1.15], rows: need.map(([k, n, now]) => [n, pct(now), CHECK[k], "vor dem Beschluss"]), close: `Alle antworten einzeln, bevor wir darüber sprechen.${wait.includes("ai31") ? " KI bis 2031 fragen wir mit ab, für 2027 kann sie warten." : ""}`, notes: "Der Fragebogen dafür liegt auf der Seite mit dem Modell. Zuständige und Termine sind ein Vorschlag." };
   }
-  kids.push(el("p", { class: "note", text: `Gerechnet ${own}, ohne interne Daten von Capgemini. Woher die Werte kommen können, ist ein Vorschlag.${fake} Stand ${day}.` }));
+  const source = `Modellrechnung ${own}, ohne interne Daten von Capgemini.${fake} Stand ${day}.`, whole = `Der gesamte Deckungsbeitrag von 2027 bis 2034 liegt im Modell bei ${mio(top.total)}.`;
+  kids.push(el("p", { class: "note", text: `${source} ${whole} Zuständigkeiten sind ein Vorschlag.` }));
   $("memo").replaceChildren(...kids);
-  lastMemo = { title: `Für 2027 schlagen wir ${num(rows[0].graduates)} Einstellungen vor, das sind ${pct(h)} von heute`, barTitle, bars: bars.map(([name, m]) => { const lo = Math.round(m.lo * 100), hi = Math.round(m.hi * 100); return { label: name, lo, hi }; }), points: [["Warum diese Zahl", fake ? `Testlauf mit erfundenen Antworten. ${why}` : why], ["Wie es weitergeht", next]], table, notes: `${notes} Bei den Balken ändert sich immer nur eine Größe, alle anderen bleiben stehen.`, source: `Modellrechnung ${own}, ohne interne Daten von Capgemini.${fake} Stand ${day}.` };
+  lastMemo = { title: `Für 2027 schlagen wir ${heads(h)} Einstellungen vor, das sind ${pct(h)} von heute`, options, side, table, source, barTitle, mark: Math.round(h * 100), bars: bars.map(([label, m]) => ({ label, lo: Math.round(m.lo * 100), hi: Math.round(m.hi * 100) })),
+    decide: [`Wir stellen 2027 ${heads(h)} Absolventen ein.`, "Mitte 2027 prüfen wir die Annahmen und legen die Zahl für 2028 fest.", "Ob aus der Pyramide eine Raute wird, klären wir dann. Für 2027 ist das nicht nötig."].slice(0, round && c.stakes.find((s) => s.key === "ai31").cost >= close || !round && matters(moved.ai31) ? 2 : 3),
+    notes: `${whole} ${round ? "Der größte Verlust gilt, wenn eine der Antworten ganz stimmt." : "Der Verlust misst den Abstand zur besten Zahl."}` };
 }
 
 /* ---------- Eigene Zahlen ---------- */
@@ -385,12 +417,12 @@ function readHash() {
   const h = Number(q.get("e")); if (q.has("e") && h >= 0 && h <= 150) state.hire = h / 100;
   if (!q.has("s")) return true;
   state.example = false;
-  state.voices = q.get("s").split("~").map((x) => { const [g, l, a, z, ...name] = x.split("_"); return { values: [g, l, a, z].map(Number), name: cleanLabel(name.join("_")) }; })
-    .filter((v) => v.values.every((n, i) => n >= QUESTIONS[i].min && n <= QUESTIONS[i].max)).slice(0, MAX_ANSWERS);
+  state.voices = q.get("s").split("~").map((x) => { const parts = x.split("_"), n = QUESTIONS.length, answer = parse(parts.slice(0, n)); return answer && { ...answer, name: cleanLabel(parts.slice(n).join("_")) }; })
+    .filter(Boolean).slice(0, MAX_ANSWERS);
   return true;
 }
 function link() {
-  const a = BELIEFS.map((b) => Math.round(state.beliefs[b.key] * 100)).join("_"), s = state.example ? "" : "&s=" + state.voices.map((v) => [...v.values, encodeURIComponent(v.name.replaceAll("~", " "))].join("_")).join("~");
+  const a = BELIEFS.map((b) => Math.round(state.beliefs[b.key] * 100)).join("_"), s = state.example ? "" : "&s=" + state.voices.map((v) => [...tokens(v), encodeURIComponent(v.name.replaceAll("~", " "))].join("_")).join("~");
   return `${location.origin}${location.pathname}#a=${a}&e=${Math.round(state.hire * 100)}${s}`;
 }
 async function copy(button, text, done, suffix = "") {
@@ -430,9 +462,9 @@ $("print").addEventListener("click", () => { document.body.classList.add("memo-o
 addEventListener("afterprint", () => document.body.classList.remove("memo-only"));
 $("share").addEventListener("click", (e) => copy(e.currentTarget, link(), "Link kopiert", Object.keys(state.own).length || state.signed ? ", ohne eigene Werte und Verträge" : "")); // Eigene Werte können vertraulich sein und stehen nie im Link.
 $("copyBallot").addEventListener("click", (e) => copy(e.currentTarget, new URL("stimme.html", location.href.split("#")[0]).href, "Link kopiert"));
-$("fillPaste").addEventListener("click", () => { $("paste").value = EXAMPLE.map((v) => write(v.values, v.name.replace("Beispiel", "Test"))).join("\n\n"); $("take").focus(); });
+$("fillPaste").addEventListener("click", () => { $("paste").value = EXAMPLE.map((v) => write(v, v.name.replace("Beispiel", "Test"))).join("\n\n"); $("take").focus(); });
 $("take").addEventListener("click", () => {
-  const { good, bad } = read($("paste").value), kept = state.example ? [] : state.voices, id = (v) => [v.id, v.name, ...v.values].join("|");
+  const { good, bad } = read($("paste").value), kept = state.example ? [] : state.voices, id = (v) => [v.id, v.name, ...tokens(v)].join("|");
   const fresh = good.filter((v) => !kept.some((k) => id(k) === id(v))), room = MAX_ANSWERS - kept.length, taken = fresh.slice(0, room);
   const said = [];
   if (taken.length) { state.voices = [...kept, ...taken]; state.example = false; $("paste").value = ""; said.push(`${taken.length === 1 ? "Eine Antwort" : taken.length + " Antworten"} übernommen. Wer sie behalten will, kopiert unten den Link zu diesem Stand.`); }
