@@ -48,6 +48,7 @@ export async function buildDeck(d) {
 
   const one = frame(d.title, d.notes);
   one.addText(d.under, { ...say, x: 0.6, y: 1.0, w: 12.1, h: 0.35, fontSize: 15, color: INK2 });
+  one.addText(d.was, { ...say, x: 0.6, y: 4.62, w: 6.6, h: 0.34, fontSize: 10, color: INK2 });
   table(one, d.options, { x: 0.6, y: 1.6, w: 6.6, colW: [2.75, 1.3, 1.05, 1.5] }, { size: 14, right: [1, 2, 3], height: 0.44 });
   one.addText(d.side.head, { ...say, x: 7.7, y: 1.62, w: 5, h: 0.35, fontSize: 14, bold: true });
   if (d.side.sum) {
