@@ -240,6 +240,6 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
 @media print {
   body.memo-only > :not(main), body.memo-only main > :not(#vorlage), body.memo-only .memo-actions, body.memo-only .adjust { display: none !important; }
   body.memo-only .memo { border: 0; padding: 0; max-width: none; }
-  @page { margin: 16mm 18mm; }
-  main > section { padding-top: 0; } body { font-size: 10.5pt; line-height: 1.45; } body.memo-only .memo h3 { margin-top: 14px; } body.memo-only .memo th, body.memo-only .memo td { padding: 6px 12px 6px 0; }
+  @page { size: A4; margin: 14mm 17mm; }
+  main > section { padding-top: 0; } body { font-size: 10.5pt; line-height: 1.45; } body.memo-only { font-size: 9.6pt; } body.memo-only .memo h3 { margin: 12px 0 4px; } body.memo-only .memo th, body.memo-only .memo td { padding: 4px 12px 4px 0; } body.memo-only .memo .options td, body.memo-only .memo .options th { padding-right: 0; } body.memo-only .memo p { max-width: none; } body.memo-only .memo table { font-size: 9pt; } body.memo-only .memo .note { font-size: 8pt; max-width: none; } body.memo-only .memo h3 { font-size: 11pt; } body.memo-only .memo .ask { font-size: 13pt; }
 }
