@@ -16,7 +16,8 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - **Gemeinsame Zahl.** Gewählt wird die Zahl, mit der die Einheit im ungünstigsten Fall am wenigsten verliert. Ein Durchschnitt würde verstecken, wie teuer ein Irrtum sein kann.
 - **Fragebogen ohne Server.** Die Antworten zeigen, was ein Vorstand über Nachfrage und Kündigungen denkt. Solche Angaben gehören nicht auf einen fremden Server. Deshalb kommt jede Antwort als kurzer Text per Mail zurück und wird auf der Seite eingefügt.
 - **Kein Vorschlag im Fragebogen.** Wer die Rechnung schon kennt, schätzt nicht mehr frei. Darum stehen dort nur Vergleichswerte aus veröffentlichten Zahlen.
-- **Streitpunkte nach Kosten.** Je Frage wandern nur die Antworten auf diese Frage, der Rest steht auf dem mittleren Wert. So sieht das CEO Office, worüber sich das Reden lohnt.
+- **Streitpunkte nach Kosten.** Je Frage wandern nur die Antworten auf diese Frage, der Rest steht auf dem mittleren Wert. So sieht das CEO Office, worüber sich das Reden lohnt. Kosten heißt überall dasselbe, nämlich der größte Verlust, wenn die Einheit nach einer Antwort plant und eine andere eintritt.
+- **Auslassen ist erlaubt.** Wer etwas nicht weiß, soll nicht raten. Wer eigene Zahlen hat, kreuzt es an, dann steht in der Vorlage, wen man fragen kann.
 - **Verträge und Offshore.** Was für 2027 schon unterschrieben ist, bildet die Untergrenze. Near- und Offshore ist ein eigener Regler, weil das Haus darüber selbst entscheidet.
 - **Kein Knopf vor der ersten Eingabe.** Im Fragebogen zeigt der Regler anfangs keine Position, weil sie die Antwort lenken würde.
 - **PowerPoint mit Formen statt Diagramm.** Das eingebettete Diagramm fehlte in Keynote und in der Vorschau am Mac. Gezeichnete Balken erscheinen überall.
@@ -31,13 +32,15 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - Vermutet war, dass die Vertragsform wichtig ist. Sie ändert die Zahl der Einstellungen gar nicht.
 - Zuerst war eine Auswertung von Stellenanzeigen geplant. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
 - Senior Consultant und Manager standen zuerst auf einer zu niedrigen Konzernstufe und bekamen damit eine zu hohe Fluktuation. Die Gehälter waren Branchenwerte. Jetzt stehen dort Angaben zu Capgemini Invent. Die beste Zahl blieb gleich, die Beträge haben sich geändert.
+- Eine weitere Prüfung fand, dass die Seite Kosten an zwei Stellen verschieden rechnete und dass niemand die 82 Prozent nachvollziehen konnte. Jetzt gibt es eine Definition und eine Rechnung mit vier Zahlen, auch in der Excel-Datei.
+- Ich hatte nur mit der heutigen Fluktuation geprüft, wann 2031 doch zählt. Mit höherer Fluktuation passiert es früher. Jetzt sind 1.144 Kombinationen gerechnet, und die Grenze steht auf der Seite.
 - Die Jahre je Stufe waren fest, obwohl genau sie die erste offene Frage sind. Jetzt lassen sie sich auf der Seite ändern.
 
 ## Bekannte Schwächen
 - Das Ergebnis hängt daran, dass die Einheit jedes Jahr neu entscheiden darf und 2028 genug Absolventen findet.
 - Fallen schon 2028 mehr als 40 Prozent der Einstiegsarbeit weg, zählt der Blick auf 2031 doch schon für 2027.
 - Erwarten die beiden Lager schon für 2027 verschieden viel KI, können die besten Zahlen weit auseinanderliegen. Bei 2 und 13 Prozent sind es 90 und 59 Prozent statt zweimal 82.
-- Bei 5 bis 8 Prozent Wachstum verschiebt der Blick auf 2031 die Zahl um bis zu 25 Punkte.
+- Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch. Das passiert bei 5 bis 7 Prozent Wachstum oder schon bei 3 Prozent, wenn die Fluktuation um ein Zehntel steigt. Von 1.144 Kombinationen kostet ein Irrtum über 2031 in 157 mehr als 2 Millionen Euro, höchstens 6,4.
 - Es gibt manchmal zwei fast gleich gute Zahlen, die weit auseinanderliegen. Die Suche prüft deshalb erst grob den ganzen Bereich.
 - Die Gehälter sind Selbstauskünfte. Für Vice Presidents fehlen sie, dort ist der Wert zu niedrig.
 - Der Rückblick nutzt weltweites Wachstum mit Zukäufen. Er kann die Kosten eines Irrtums zu hoch oder zu niedrig zeigen.

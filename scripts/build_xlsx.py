@@ -95,6 +95,7 @@ class Mappe:
 m = Mappe()
 A = {}
 m.blatt("Ergebnis", [(0, 0, 44), (1, 3, 20), (4, 4, 4)])
+m.blatt("Kurzrechnung", [(0, 0, 58), (1, 1, 14), (2, 2, 70)])
 m.blatt("Annahmen", [(0, 0, 58), (1, 5, 15), (6, 6, 60)])
 m.blatt("Rechnung", [(0, 0, 46), (1, JAHRE, 11)])
 m.blatt("Varianten", [(0, 0, 46), (1, JAHRE, 11)])
@@ -222,6 +223,19 @@ m.setze("Ergebnis", 3, 0, "Einsteiger 2027"); m.setze("Ergebnis", 3, 1, f"=Rechn
 m.setze("Ergebnis", 4, 0, "Einsteiger im heutigen Jahrgang"); m.setze("Ergebnis", 4, 1, f"={A['start', 0, 0]}", "zahl")
 m.setze("Ergebnis", 6, 0, "Einsteiger, die 2028 nötig wären"); m.setze("Ergebnis", 6, 1, f"=Rechnung!{xl_rowcol_to_cell(z['n', 0, 0], 2)}", "zahl")
 m.setze("Ergebnis", 5, 0, "Deckungsbeitrag 2027 bis 2034 in Mio. €"); m.setze("Ergebnis", 5, 1, f"=SUM({summe})/1000", "summe")
+# Kurzrechnung, dieselben vier Zahlen wie oben auf der Seite
+R27 = lambda n: "Rechnung!" + xl_rowcol_to_cell(z[n], 1)
+kurz = [
+    ("Stellen im Einstieg heute", "=" + "+".join(A["start", 0, k] for k in range(STAY[0])), "zahl", "Aus dem Blatt Annahmen, heutige Form"),
+    ("Stellen im Einstieg 2027", "=" + R27(("bed", 0)), "zahl", "Nach Wachstum, KI im Jahr 2027 und Near- und Offshore"),
+    ("Einsteiger, die bleiben", "=" + "+".join(R27(("n", 0, k)) for k in range(1, STAY[0])), "zahl", "Wer kündigt oder aufsteigt, ist schon abgezogen"),
+    ("Erfahrene, die aushelfen", "=MIN(MAX(0,B4-B5)," + "+".join(R27(("hat", l)) for l in (1, 2, 3, 4)) + "".join("-" + R27(("nutz", l)) for l in (1, 2, 3, 4)) + ")", "zahl", "Wer weiter oben gerade kein Projekt hat"),
+    ("Es fehlen", "=MAX(0,B4-B5-B6)", "summe", "KI bis 2031 kommt in dieser Rechnung nicht vor"),
+    ("Gemessen an den Einstellungen heute", f"=B7/{A['start', 0, 0]}", "proz", "Bis 2034 gerechnet kann eine andere Zahl besser sein. Das zeigt das Blatt Ergebnis."),
+]
+m.setze("Kurzrechnung", 0, 0, "Wie viele Absolventen fehlen 2027?", "titel")
+for i, (text, formel, fmt, notiz) in enumerate(kurz, 2):
+    m.setze("Kurzrechnung", i, 0, text, "fett" if fmt == "summe" else "text"); m.setze("Kurzrechnung", i, 1, formel, fmt); m.setze("Kurzrechnung", i, 2, notiz, "klein")
 for c, t in enumerate(["Zum Vergleich, Einstellungen", "Deckungsbeitrag in Mio. €", "Abstand zur besten Zeile"]):
     m.setze("Ergebnis", 8, c, t, "kopf")
 oben = 0

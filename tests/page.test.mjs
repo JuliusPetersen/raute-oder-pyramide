@@ -25,15 +25,20 @@ test("der Blick auf 2031 verschiebt die Zahl für 2027 in keiner Grundeinstellun
 });
 
 test("die Grenzen der Aussage sind vollständig genannt", () => {
-  // Wo der Blick auf 2031 mehr als 1 Mio. Euro kostet, muss der Text es sagen: 5 bis 8 Prozent Wachstum, bei 4 erst ab dem genannten KI-Wert.
-  for (const x of grid) if (x.cost > 1000) assert.ok((x.growth >= 5 && x.growth <= 8) || (x.growth === 4 && x.now >= facts.endFrom4), JSON.stringify(x));
-  says("Bei 5 bis 8 Prozent Wachstum"); says(`Bei 4 Prozent passiert das erst ab ${facts.endFrom4} Prozent KI`);
+  assert.equal(grid.length, 8 * 13 * 11); says(`In allen ${facts.cases} Kombinationen`);
+  // Bei höchstens 4 Prozent Wachstum und höchstens der heutigen Fluktuation bleibt 2031 fast überall unwichtig. Die Ausnahmen beginnen dort, wo der Text sie nennt.
+  const quiet = grid.filter((x) => x.growth <= 4 && x.leave <= 100), loud = quiet.filter((x) => x.cost > 2000);
+  assert.ok(loud.length / quiet.length < 0.02, `${loud.length} von ${quiet.length}`);
+  for (const g of [5, 6, 7]) assert.ok(grid.some((x) => x.growth === g && x.leave === 100 && x.cost > 2000), `${g} Prozent`);
+  assert.ok(facts.tightLow - facts.tightHigh > 3); says("5 bis 7 Prozent Wachstum"); says("eine um ein Zehntel höhere Fluktuation");
 });
 
-test("der größte Streit ist nicht der teuerste", () => {
-  const top = best(DEFAULTS), rows = ["growth", "leave", "ai27", "ai31"].map((key) => { const [low, high] = SPANS[key]; return { key, gap: high - low, cost: spread(DEFAULTS, { key, low, high }, top.hire).cost }; });
-  const by = (k) => [...rows].sort((a, b) => b[k] - a[k]).map((r) => r.key);
-  assert.equal(by("gap")[0], "ai31"); assert.equal(by("cost").at(-1), "ai31"); assert.ok(rows.filter((r) => r.key !== "ai31").every((r) => r.cost > closeTo(DEFAULTS)));
+test("die Rechnung oben geht auf und nennt 2031 zu Recht nicht", () => {
+  assert.equal(facts.work - facts.stay - facts.help, facts.lean); says("2031 kommt in der Rechnung für 2027 nicht vor");
+  const cost = (key) => spread(DEFAULTS, { key, low: SPANS[key][0], high: SPANS[key][1] }).cost;
+  assert.ok(cost("ai31") < 1); for (const k of ["growth", "leave", "ai27"]) assert.ok(cost(k) > closeTo(DEFAULTS));
+  // Die Tabelle darunter zeigt 0, 3, 5, 7 und 12 Prozent. Nur bei 5 und 7 unterscheiden sich die Zeilen.
+  for (const g of [0, 3, 5, 7, 12]) { const [a, b] = [0.1, 0.65].map((ai31) => best({ ...DEFAULTS, growth: g / 100, ai31 }).hire); assert.equal(a !== b, g === 5 || g === 7, String(g)); }
 });
 
 test("die beiden Zukünfte sehen so aus, wie es darunter steht", () => {

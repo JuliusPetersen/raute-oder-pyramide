@@ -89,6 +89,7 @@ export function simulate(p, hire, fixedYears = 1, s = setup(p)) {
       spare = available - used[l];
     };
     for (let l = 4; l > 0; l--) assign(l);
+    const above = spare;
     const graduates = t < fixedYears ? hire * s.cohort : Math.max(0, need[0] - have[0] - spare);
     N[0][0] = graduates;
     have[0] += graduates;
@@ -118,7 +119,7 @@ export function simulate(p, hire, fixedYears = 1, s = setup(p)) {
     }
     const margin = revenue - cost;
     total += margin;
-    rows.push({ year: START_YEAR + t, graduates, have, need, gap, lateral, bench, lead, revenue, cost, margin, total, shape: have.map((x, l) => x + lateral[l]) });
+    rows.push({ year: START_YEAR + t, graduates, have, need, gap, above, lateral, bench, lead, revenue, cost, margin, total, shape: have.map((x, l) => x + lateral[l]) });
     for (let l = 1; l < 5; l++) N[l][0] += lateral[l];
   }
   return rows;
@@ -156,24 +157,34 @@ export function best(p, f = totals(p)) {
   return { hire: top / 100, total: f(top) };
 }
 
+// Die Lücke 2027 in vier Zahlen. So viele Stellen gibt es im Einstieg, so viele Leute sind noch da, so viele übernehmen Erfahrene, der Rest fehlt.
+// KI bis 2031 kommt hier nicht vor. Deshalb kann die Frage warten, solange 2028 neu entschieden wird.
+export function shortfall(p) {
+  const r = simulate(p, 0)[0], work = r.need[0], stay = r.have[0], help = Math.min(r.above, Math.max(0, work - stay));
+  return { today: startShape(p).map(sum)[0], work, stay, help, open: Math.max(0, work - stay - help) };
+}
+
 // Zwei Zahlen gelten als fast gleich gut, wenn sie bis 2034 höchstens 2.000 Euro je Person der Einheit trennen, bei 1.000 Personen also 2 Mio. Euro.
 // Der Unterschied ist kleiner als das, was die Annahmen hergeben. Dieselbe Grenze entscheidet, welche Frage warten kann.
 export const closeTo = (p) => 2 * (p.headcount ? sum(p.headcount) : p.total);
-export function nearBest(p, f = totals(p), top = best(p, f)) {
+export const nearBest = (p, f = totals(p), top = best(p, f)) => ranges((i) => top.total - f(i) <= closeTo(p));
+function ranges(ok, from = 0) {
   const parts = [];
-  for (let i = 0; i <= MAX; i++) if (top.total - f(i) <= closeTo(p)) { const last = parts.at(-1); if (last && last[1] === i - 1) last[1] = i; else parts.push([i, i]); }
+  for (let i = from; i <= MAX; i++) if (ok(i)) { const last = parts.at(-1); if (last && last[1] === i - 1) last[1] = i; else parts.push([i, i]); }
   return parts.map(([a, b]) => [a / 100, b / 100]);
+}
+
+// Was ein Irrtum kostet, wird überall gleich gerechnet. Die Einheit plant nach einem der Werte, und ein anderer tritt ein. Gezählt wird der größte Verlust.
+function wrong(cases) {
+  const tops = cases.map((q) => best(q)), hires = tops.map((t) => t.hire);
+  return { hires, cost: Math.max(...cases.flatMap((q, i) => hires.map((h) => tops[i].total - result(q, h)))) };
 }
 
 // Wie weit bewegt eine Annahme die beste Zahl, und was kostet es, sich bei ihr zu irren?
 // Fünf Werte zwischen dem unteren und dem oberen, weil die Kurve nicht immer gerade läuft.
-export function spread(p, { key, low, high }, hire) {
-  const at = [0, 1, 2, 3, 4].map((i) => {
-    const q = { ...p, [key]: (low + ((high - low) * i) / 4) / 100 }, top = best(q);
-    return { hire: top.hire, cost: top.total - result(q, hire) };
-  });
-  const hires = at.map((v) => v.hire);
-  return { lo: Math.min(...hires), hi: Math.max(...hires), cost: Math.max(...at.map((v) => v.cost)), first: hires[0], last: hires[4] };
+export function spread(p, { key, low, high }) {
+  const { hires, cost } = wrong([0, 1, 2, 3, 4].map((i) => ({ ...p, [key]: (low + ((high - low) * i) / 4) / 100 })));
+  return { lo: Math.min(...hires), hi: Math.max(...hires), cost, first: hires[0], last: hires[4] };
 }
 
 // Spannen für die Balken, in Prozent.
@@ -184,27 +195,27 @@ export const isDiamond = (shape) => shape[1] + shape[2] > shape[0];
 
 // Mehrere Einschätzungen, eine Zahl: die Einstellung mit dem kleinsten größten Verlust.
 // signed: so viel ist schon unterschrieben, weniger geht nicht mehr.
+// range: Zahlen, bei denen der größte Verlust fast genauso klein ist. ruling: die Antworten, von denen er kommt.
 export function common(views, signed = 0) {
-  const fs = views.map(totals), tops = views.map((v, k) => best(v, fs[k]));
-  let pick = null;
-  for (let i = Math.min(MAX, Math.ceil(signed * 100 - 1e-9)); i <= MAX; i++) {
-    const losses = fs.map((f, k) => tops[k].total - f(i)), worst = Math.max(...losses);
-    if (!pick || worst < pick.worst - 1e-9) pick = { hire: i / 100, worst, losses };
-  }
-  return { ...pick, tops, views };
+  const fs = views.map(totals), tops = views.map((v, k) => best(v, fs[k])), from = Math.min(MAX, Math.ceil(signed * 100 - 1e-9));
+  const losses = (i) => fs.map((f, k) => tops[k].total - f(i)), worst = (i) => Math.max(...losses(i));
+  let pick = from;
+  for (let i = from; i <= MAX; i++) if (worst(i) < worst(pick) - 1e-9) pick = i;
+  const lost = losses(pick), most = worst(pick), limit = closeTo(views[0]);
+  // Ein Prozent weniger oder mehr trifft jeweils eine andere Antwort am härtesten. Diese beiden halten die Zahl fest.
+  const hardest = (i) => { const l = losses(Math.max(from, Math.min(MAX, i))); return l.indexOf(Math.max(...l)); };
+  return { hire: pick / 100, worst: most, losses: lost, tops, views, range: ranges((i) => worst(i) <= most + limit, from), ruling: [...new Set([hardest(pick - 1), hardest(pick + 1)])] };
 }
 
 // Worüber muss die Runde reden? Je Frage wandern nur die Antworten auf diese Frage, alle anderen stehen auf dem mittleren Wert.
-// cost ist der größte Verlust, wenn die Zahl einer Person gilt und eine andere recht behält.
-const QUESTIONS = ["growth", "leave", "ai27", "ai31"];
+const QUESTIONS = ["growth", "leave", "ai27", "offshore", "ai31"];
 export const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 export function stakes(views) {
   const mid = { ...views[0] };
   for (const k of QUESTIONS) mid[k] = median(views.map((v) => v[k]));
   return QUESTIONS.map((key) => {
     const values = [...new Set(views.map((v) => v[key]))].sort((a, b) => a - b);
-    const cases = values.map((v) => ({ ...mid, [key]: v })), tops = cases.map((q) => best(q)), hires = tops.map((t) => t.hire);
-    const cost = Math.max(...cases.flatMap((q, i) => hires.map((h) => tops[i].total - result(q, h))));
+    const { hires, cost } = wrong(values.map((v) => ({ ...mid, [key]: v })));
     return { key, low: values[0], high: values.at(-1), lo: Math.min(...hires), hi: Math.max(...hires), cost };
   }).sort((a, b) => b.cost - a.cost || b.hi - b.lo - (a.hi - a.lo));
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULTS, best, common, isDiamond, median, nearBest, result, simulate, stakes, startShape } from "../public/model.js";
+import { DEFAULTS, best, common, isDiamond, median, closeTo, nearBest, result, shortfall, simulate, spread, stakes, startShape } from "../public/model.js";
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} statt ${b}`);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -97,7 +97,7 @@ test("andere Jahre je Stufe ergeben gültige Rechnungen", () => {
 
 test("die Streitpunkte stehen nach Kosten geordnet und Einigkeit kostet nichts", () => {
   const V = (growth, leave, ai27, ai31) => P({ growth, leave, ai27, ai31 }), views = [V(0.02, 1, 0.1, 0.65), V(0.05, 1, 0.05, 0.25), V(0.08, 1, 0, 0.1)], list = stakes(views);
-  assert.deepEqual(list.map((s) => s.key).sort(), ["ai27", "ai31", "growth", "leave"]);
+  assert.deepEqual(list.map((s) => s.key).sort(), ["ai27", "ai31", "growth", "leave", "offshore"]);
   list.slice(1).forEach((s, i) => assert.ok(list[i].cost >= s.cost));
   const leave = list.find((s) => s.key === "leave"); assert.equal(leave.cost, 0); assert.equal(leave.lo, leave.hi);
   // Von Hand: nur die Nachfrage wandert, der Rest steht auf dem mittleren Wert.
@@ -128,4 +128,23 @@ test("schon unterschriebene Verträge setzen die Untergrenze", () => {
 test("was offshore geht, brauchen die eigenen Einsteiger nicht zu tun", () => {
   const p = P({ offshore: 0.1 }), a = simulate(P(), 1)[0], b = simulate(p, 1)[0];
   near(b.need[0], a.need[0] * 0.9); near(b.need[2], a.need[2]); assert.ok(best(p).hire < best(P()).hire);
+});
+
+test("die beste Zahl ist in der Regel genau die Lücke im Jahr 2027", () => {
+  const s = shortfall(P()); near(s.work - s.stay - s.help, s.open); near(s.open / startShape(P())[0][0], best(P()).hire, 0.01);
+  // Bei höchstens 4 Prozent Wachstum, der heutigen Fluktuation und höchstens 8 Prozent KI. Weiter oben kann die Zahl springen, das steht bei den Grenzen.
+  for (const growth of [0, 0.02, 0.04]) for (const leave of [0.8, 0.9, 1]) for (const ai27 of [0, 0.04, 0.08]) for (const ai31 of [0.1, 0.65]) { const p = P({ growth, leave, ai27, ai31 }); near(shortfall(p).open / startShape(p)[0][0], best(p).hire, 0.02); }
+  near(shortfall(P({ ai31: 0.1 })).open, shortfall(P({ ai31: 0.65 })).open);
+});
+
+test("ein Irrtum kostet überall dasselbe, ob als Spanne oder als Antwort", () => {
+  const s = spread(P(), { key: "ai27", low: 0, high: 10 }), t = stakes([0, 0.05, 0.1].map((ai27) => P({ ai27 }))).find((x) => x.key === "ai27");
+  near(s.cost, t.cost, 60); near(s.lo, t.lo); near(s.hi, t.hi);
+});
+
+test("neben der gemeinsamen Zahl steht, was fast gleich gut ist und wessen Antwort zählt", () => {
+  const views = [0.01, 0.05, 0.05, 0.12].map((growth) => P({ growth })), c = common(views), worst = (h) => Math.max(...views.map((v, k) => c.tops[k].total - result(v, h)));
+  assert.deepEqual([...c.ruling].sort(), [0, 3]); assert.equal(common([views[0], views[1], views[3]]).hire, c.hire);
+  for (const [a, b] of c.range) for (const h of [a, b]) assert.ok(worst(h) <= c.worst + closeTo(P()) + 1e-6);
+  assert.ok(c.range.some(([a, b]) => a <= c.hire && c.hire <= b));
 });
