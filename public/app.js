@@ -304,8 +304,8 @@ function zoneText(p) {
     const least = Math.min(...[growth, then && then.growth].filter(Boolean).map((b) => b[0])), risky = leave || (then && then.leave);
     zoneKey = key;
     zoneNow = {
-      memo: [now && `Die Raute zählt erst bei ${now}.`, already ? "Fangen die Neuen erst zur Jahresmitte an, zählt sie schon jetzt." : then && then.growth ? `Fangen die Neuen erst zur Jahresmitte an, zählt sie ab ${tenth(then.growth[0])}\u00a0% Wachstum. Bisher waren es ${tenth(p.startGrowth)}\u00a0% im Jahr.` : ""].filter(Boolean).join(" "),
-      slide: already ? ", solange alle im Januar anfangen" : [least < Infinity && `, solange wir ${least <= p.startGrowth ? `statt bisher ${tenth(p.startGrowth)}\u00a0% ` : ""}unter ${tenth(least)}\u00a0% wachsen`, risky && `${least < Infinity ? " und" : ", solange"} die Fluktuation nicht steigt`].filter(Boolean).join("")
+      memo: [now && `Die Raute zählt erst bei ${now}.`, already ? "Fangen die Neuen erst zur Jahresmitte an, zählt sie schon jetzt." : then && then.growth ? `Fangen die Neuen erst zur Jahresmitte an, zählt sie ab ${tenth(then.growth[0])}\u00a0% Wachstum. Bisher waren es ${tenth(p.startGrowth)}\u00a0% im Jahr. Gemeint ist Wachstum, das auch nach 2027 so bleibt.` : ""].filter(Boolean).join(" "),
+      slide: already ? ", solange alle im Januar anfangen" : [least < Infinity && `, solange wir ${least <= p.startGrowth ? `statt bisher ${tenth(p.startGrowth)}\u00a0% ` : ""}auf Dauer unter ${tenth(least)}\u00a0% wachsen`, risky && `${least < Infinity ? " und" : ", solange"} die Fluktuation nicht steigt`].filter(Boolean).join("")
     };
   };
   if (zoneKey === null) { find(); return zoneNow; }

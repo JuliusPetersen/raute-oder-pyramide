@@ -40,7 +40,7 @@ test("die Grenzen der Aussage sind vollständig genannt", () => {
 });
 
 test("die Überschrift gilt für jedes bisherige Wachstum und jeden Starttermin", () => {
-  says("Wächst die Einheit zwei Punkte langsamer als bisher, kann die Raute warten");
+  says("Wächst die Einheit auf Dauer zwei Punkte langsamer, kann die Raute warten"); says("14 Annahmen"); assert.ok(laterCost({ ...DEFAULTS, growthLater: .05 }) > 2000);
   // Mindestens zwei Punkte langsamer, höchstens die heutige Fluktuation. Der Rest steht auf den Startwerten.
   let n = 0;
   for (let before = 0; before <= 12; before++) for (const less of [2, 3, 4, 6]) for (const firstYear of [1, .75, .5]) for (const leave of [.8, .9, 1]) for (const ai27 of [0, .05, .1]) {
@@ -51,8 +51,8 @@ test("die Überschrift gilt für jedes bisherige Wachstum und jeden Starttermin"
   assert.ok(n > 1000);
   // Die Tabelle. Die Grenze liegt immer weniger als zwei Punkte unter dem bisherigen Wachstum.
   for (const before of [.03, .05, .08, .12]) for (const firstYear of [1, .5]) assert.ok(before - from(before, firstYear) < .02 && before > from(before, firstYear), `${before} ${firstYear}`);
-  // Alle Annahmen zufällig. Die Regel ist deutlich besser als ihr Gegenteil, aber nicht immer richtig, und das steht dabei.
-  assert.equal(draws.length, 4000); assert.ok(draws.filter(ruled).length > 500); assert.ok(facts.ruleShare >= 90 && facts.ruleShare < 100 && facts.restShare < 70 && facts.quickShare < facts.ruleShare);
+  // 14 Annahmen zufällig. Die Regel ist deutlich besser als ihr Gegenteil, aber nicht immer richtig, und das steht dabei.
+  assert.equal(draws.length, 8000); assert.ok(draws.filter(ruled).length > 500); assert.ok(facts.ruleShare > facts.restShare + 15 && facts.slowShare >= 90 && facts.fastShare < 60);
 });
 
 test("die Rechnung oben geht auf und nennt 2031 zu Recht nicht", () => {

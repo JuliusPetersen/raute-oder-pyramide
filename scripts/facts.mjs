@@ -20,7 +20,7 @@ export const table = Object.fromEntries(Object.entries(robust).map(([n, o]) => [
 const all = await scan([1, .5]);
 export const grid = all.filter((x) => x.firstYear === 1), gridLate = all.filter((x) => x.firstYear === .5);
 const calm = (g) => g.filter((x) => x.cost <= 2000).length, worst = (g) => mio(Math.max(...g.map((x) => x.cost))), whole = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, ".");
-// Die Regel der Überschrift: mindestens zwei Punkte langsamer als bisher, und es kündigen nicht mehr Leute als heute.
+// Die Regel der Überschrift: 2027 und danach mindestens zwei Punkte langsamer als bisher, und es kündigen nicht mehr Leute als heute.
 export const draws = await random(), ruled = (x) => x.slower >= .02 && x.leave <= 1;
 const share = (list) => r(calm(list) / list.length * 100);
 // Ab welchem Wachstum 2027 zählt die Raute, wenn die Einheit bisher um startGrowth gewachsen ist? Auf ein Zehntel genau.
@@ -51,7 +51,8 @@ export const facts = {
   payLow: Math.min(...payRate), payHigh: Math.max(...payRate),
   backAbove: WORDS[back.filter((x) => x.cost > 2000).length], backYear: dear.year, backMost: r(dear.cost / 1000),
   from3: tenth(from(.03)), from8: tenth(from(.08)), from12: tenth(from(.12)), mid3: tenth(from(.03, .5)), mid8: tenth(from(.08, .5)), mid12: tenth(from(.12, .5)),
-  sameHigh: same(.1), sameLow: same(.65), sameCost: mio(laterCost(P(SAME))), draws: whole(draws.length), ruleShare: share(draws.filter(ruled)), restShare: share(draws.filter((x) => !ruled(x))), quickShare: share(draws.filter((x) => ruled(x) && x.stay.join("") === "2233")),
+  sameHigh: same(.1), sameLow: same(.65), sameCost: mio(laterCost(P(SAME))), draws: whole(draws.length), ruleShare: share(draws.filter(ruled)), restShare: share(draws.filter((x) => !ruled(x))), fastShare: share(draws.filter((x) => ruled(x) && x.ramp === 2)), slowShare: share(draws.filter((x) => ruled(x) && x.ramp >= 4)),
+  backJan: mio(laterCost(P({ growthLater: DEFAULTS.startGrowth }))), backMid: mio(laterCost(P({ growthLater: DEFAULTS.startGrowth, firstYear: .5 }))),
   robustNow: Math.min(...rows.flatMap((x) => [x.growth, x.leave, x.ai27]))
 };
 export { swing };
