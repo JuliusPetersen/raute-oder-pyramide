@@ -136,8 +136,8 @@ textarea { display: block; width: 100%; font: inherit; font-size: .95rem; paddin
 .question { padding: 26px 0 18px; border-top: 1px solid var(--line); }
 .question label { font-weight: 650; font-size: 1.1rem; }
 .question .note { margin: 4px 0 14px; }
-.question output { display: block; font-size: 1.7rem; font-weight: 750; font-stretch: 108%; color: var(--ink-2); }
-.question output.set { color: var(--ink); }
+.question output { display: flex; align-items: center; height: 2.6rem; color: var(--ink-2); }
+.question output.set { font-size: 1.7rem; font-weight: 750; font-stretch: 108%; color: var(--ink); }
 /* Vor der ersten Eingabe gibt es keinen Knopf, sonst lenkt seine Position die Antwort. */
 .question input[type="range"]:not(.set)::-webkit-slider-thumb { opacity: 0; } .question input[type="range"]:not(.set)::-moz-range-thumb { opacity: 0; }
 .ends { display: flex; justify-content: space-between; margin: 0; font-size: .85rem; color: var(--ink-2); }
@@ -220,7 +220,8 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print {
-  body.memo-only > :not(main), body.memo-only main > :not(#vorlage), body.memo-only .memo-actions, body.memo-only #vorlage .intro { display: none !important; }
+  body.memo-only > :not(main), body.memo-only main > :not(#vorlage), body.memo-only .memo-actions, body.memo-only .adjust { display: none !important; }
   body.memo-only .memo { border: 0; padding: 0; max-width: none; }
-  main > section { padding-top: 0; } body { font-size: 11.5pt; }
+  @page { margin: 16mm 18mm; }
+  main > section { padding-top: 0; } body { font-size: 10.5pt; line-height: 1.45; } body.memo-only .memo h3 { margin-top: 14px; } body.memo-only .memo th, body.memo-only .memo td { padding: 6px 12px 6px 0; }
 }

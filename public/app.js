@@ -291,7 +291,7 @@ function drawMemo(p, rows, top, c, moved) {
     const first = talk.length ? `${compare(c.stakes, close)} Damit fangen wir an.${later(rest)}` : "Die Antworten liegen so nah beieinander, dass die Zahl ohne lange Debatte feststehen kann.";
     const body = c.stakes.map((s) => [name(s), range(s), gap(s) ? `${num(gap(s))} Punkte` : "einig", s.cost < 50 ? "nichts" : mio(s.cost), WHO[s.key]]);
     kids.push(H("Worüber wir reden müssen"), P(first), grid("talk", ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], ["", "Antworten", "Abstand", "Kostet", "Quelle"], body), P(next));
-    table = { title: talk.length ? `Wir beginnen mit der Frage ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], rows: body, widths: [2.2, 2.4, 2.2, 2.2, 3.1], close: talk.length ? later(rest).trim() : "", notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
+    table = { title: talk.length ? `Zuerst ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], rows: body, widths: [2.2, 2.4, 2.2, 2.2, 3.1], close: `${compare(c.stakes, close)}${talk.length ? later(rest) : ""}`, notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
   } else {
     kids.push(P(why));
     const later = { ai31: "ob KI die Pyramide bis 2031 zur Raute macht", fixedPrice: "wie viel wir zum Festpreis verkaufen", juniorPrice: "was Einstiegsarbeit künftig kostet", hireable: "wie viele Erfahrene der Markt hergibt" };
@@ -306,7 +306,7 @@ function drawMemo(p, rows, top, c, moved) {
   }
   kids.push(el("p", { class: "note", text: `Gerechnet ${own}, ohne interne Daten von Capgemini. Woher die Werte kommen können, ist ein Vorschlag.${fake} Stand ${day}.` }));
   $("memo").replaceChildren(...kids);
-  lastMemo = { title: `Für 2027 schlagen wir ${num(rows[0].graduates)} Einstellungen vor, das sind ${pct(h)} von heute`, barTitle, bars: bars.map(([name, m]) => { const lo = Math.round(m.lo * 100), hi = Math.round(m.hi * 100); return { label: name, lo, hi }; }), points: [["Warum diese Zahl", why], ["Wie es weitergeht", next]], table, notes: `${notes} Bei den Balken ändert sich immer nur eine Größe, alle anderen bleiben stehen.`, source: `Modellrechnung ${own}, ohne interne Daten von Capgemini.${fake} Stand ${day}.` };
+  lastMemo = { title: `Für 2027 schlagen wir ${num(rows[0].graduates)} Einstellungen vor, das sind ${pct(h)} von heute`, barTitle, bars: bars.map(([name, m]) => { const lo = Math.round(m.lo * 100), hi = Math.round(m.hi * 100); return { label: name, lo, hi }; }), points: [["Warum diese Zahl", fake ? `Testlauf mit erfundenen Antworten. ${why}` : why], ["Wie es weitergeht", next]], table, notes: `${notes} Bei den Balken ändert sich immer nur eine Größe, alle anderen bleiben stehen.`, source: `Modellrechnung ${own}, ohne interne Daten von Capgemini.${fake} Stand ${day}.` };
 }
 
 /* ---------- Eigene Zahlen ---------- */
@@ -374,7 +374,8 @@ function render() {
   $("year").value = state.year; $("year").setAttribute("aria-valuetext", String(state.year));
 }
 let queued = false;
-function schedule() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } }
+// In einem verdeckten Fenster gibt es keine neuen Bilder, dort rechnet die Seite über den Zeitgeber weiter.
+function schedule() { if (!queued) { queued = true; (document.hidden ? setTimeout : requestAnimationFrame)(() => { queued = false; render(); }); } }
 
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
