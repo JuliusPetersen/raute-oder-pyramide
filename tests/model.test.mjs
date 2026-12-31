@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULTS, best, common, isDiamond, result, simulate, startShape } from "../public/model.js";
+import { DEFAULTS, best, common, isDiamond, median, result, simulate, stakes, startShape } from "../public/model.js";
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} statt ${b}`);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -93,4 +93,20 @@ test("andere Jahre je Stufe ergeben gültige Rechnungen", () => {
     startShape(p).slice(0, 4).forEach((row, l) => assert.equal(row.length, stay[l]));
     simulate(p, top.hire).forEach((r) => r.shape.flat().forEach((x) => assert.ok(Number.isFinite(x) && x >= -1e-9)));
   }
+});
+
+test("die Streitpunkte stehen nach Kosten geordnet und Einigkeit kostet nichts", () => {
+  const V = (growth, leave, ai27, ai31) => P({ growth, leave, ai27, ai31 }), views = [V(0.02, 1, 0.1, 0.65), V(0.05, 1, 0.05, 0.25), V(0.08, 1, 0, 0.1)], list = stakes(views);
+  assert.deepEqual(list.map((s) => s.key).sort(), ["ai27", "ai31", "growth", "leave"]);
+  list.slice(1).forEach((s, i) => assert.ok(list[i].cost >= s.cost));
+  const leave = list.find((s) => s.key === "leave"); assert.equal(leave.cost, 0); assert.equal(leave.lo, leave.hi);
+  // Von Hand: nur die Nachfrage wandert, der Rest steht auf dem mittleren Wert.
+  const low = V(0.02, 1, 0.05, 0.25), high = V(0.08, 1, 0.05, 0.25), g = list.find((s) => s.key === "growth");
+  near(g.lo, best(low).hire); near(g.hi, best(high).hire);
+  const wrong = (truth) => best(truth).total - Math.min(...[low, V(0.05, 1, 0.05, 0.25), high].map((q) => result(truth, best(q).hire)));
+  near(g.cost, Math.max(wrong(low), wrong(high)), 1e-6);
+});
+
+test("der mittlere Wert stimmt bei gerader und ungerader Zahl von Antworten", () => {
+  assert.equal(median([3, 1, 2]), 2); assert.equal(median([4, 1, 2, 3]), 2.5); assert.equal(median([7]), 7);
 });

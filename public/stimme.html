@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vier Fragen vor der Sitzung</title>
+<meta name="description" content="Fragebogen zur Zahl der Einstellungen 2027. Die Antwort bleibt in diesem Browser, bis du sie selbst verschickst.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Vier Fragen vor der Sitzung">
+<meta property="og:description" content="Deine Einschätzung zu Nachfrage, Fluktuation und KI, bevor über die Einstellungen 2027 gesprochen wird.">
+<meta property="og:image" content="og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ballot">
+<main class="ballot-main">
+  <h1>Vier Fragen vor der Sitzung</h1>
+  <p>Es geht um die Zahl der Einstellungen 2027. Antworte bitte allein, bevor ihr darüber sprecht. Eine Empfehlung steht hier absichtlich nicht.</p>
+  <form id="form"></form>
+  <p class="own-extra"><label for="label">Dein Bereich, freiwillig</label> <input type="text" id="label" maxlength="20" autocomplete="off" placeholder="zum Beispiel HR"></p>
+  <section aria-labelledby="h-out">
+    <h2 id="h-out">Deine Antwort</h2>
+    <p id="state" aria-live="polite"></p>
+    <pre id="out" hidden></pre>
+    <p class="ballot-actions"><button type="button" class="btn" id="copy" disabled>Antwort kopieren</button> <button type="button" class="btn" id="send" hidden>Antwort verschicken</button></p>
+    <p class="note">Nichts wird gespeichert. Die Antwort verlässt diesen Browser erst, wenn du sie selbst verschickst.</p>
+  </section>
+</main>
+<footer class="ballot-main">
+  <p>Teil einer unabhängigen Arbeitsprobe von Julius Petersen. Kein Produkt von Capgemini. <a href="./">Zum Modell</a></p>
+</footer>
+<script type="module" src="stimme.js"></script>
+</body>
+</html>
