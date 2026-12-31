@@ -19,6 +19,7 @@ export const DEFAULTS = {
   juniorPrice: 1,      // Tagessatz für Einstiegsarbeit gegenüber heute
   hireable: 1,         // Anteil der Lücken ab Senior Consultant, der am Markt zu füllen ist
   offshore: 0,         // Anteil der Einstiegsarbeit, der ab 2027 zusätzlich an Near- und Offshore-Teams geht
+  firstYear: 1,        // Anteil des ersten Jahres, den neue Absolventen schon arbeiten (1 = Start im Januar)
   // Rahmen
   aiSenior: 0.5,       // KI wirkt auf Arbeit von Senior Consultants halb so stark
   ramp: 4,             // Jahre von 2027 bis zum vollen Wegfall (2031)
@@ -60,10 +61,12 @@ export function startShape(p) {
 }
 
 function setup(p) {
-  const start = startShape(p);
+  const start = startShape(p), today = start.map(sum);
+  // Fangen Neue erst im Lauf des Jahres an, gilt das auch für den heutigen Jahrgang. Sonst wäre heute zu viel Arbeit da.
+  today[0] -= (1 - p.firstYear) * start[0][0];
   const leave = (f) => p.attrition.map((x) => Math.min(1, x * f));
   // growthLater und leaveLater ab 2028 braucht nur die Prüfung, ob allein das Jahr 2027 zählt.
-  return { start, cohort: start[0][0], today: start.map(sum), leave: leave(p.leave), leaveLater: leave(p.leaveLater ?? p.leave), growthLater: p.growthLater ?? p.growth, last: Math.max(p.ai27, p.ai31) };
+  return { start, cohort: start[0][0], today, leave: leave(p.leave), leaveLater: leave(p.leaveLater ?? p.leave), growthLater: p.growthLater ?? p.growth, last: Math.max(p.ai27, p.ai31) };
 }
 
 // hire: Einstellungen 2027 als Anteil des heutigen Jahrgangs (1 = so viele wie heute).
@@ -90,9 +93,10 @@ export function simulate(p, hire, fixedYears = 1, s = setup(p)) {
     };
     for (let l = 4; l > 0; l--) assign(l);
     const above = spare;
-    const graduates = t < fixedYears ? hire * s.cohort : Math.max(0, need[0] - have[0] - spare);
+    const graduates = t < fixedYears ? hire * s.cohort : Math.max(0, need[0] - have[0] - spare) / p.firstYear;
     N[0][0] = graduates;
-    have[0] += graduates;
+    const heads = have[0] + graduates;
+    have[0] += graduates * p.firstYear;
     assign(0);
     const bench = spare;
 
@@ -119,7 +123,7 @@ export function simulate(p, hire, fixedYears = 1, s = setup(p)) {
     }
     const margin = revenue - cost;
     total += margin;
-    rows.push({ year: START_YEAR + t, graduates, have, need, gap, above, lateral, bench, lead, revenue, cost, margin, total, shape: have.map((x, l) => x + lateral[l]) });
+    rows.push({ year: START_YEAR + t, graduates, have, need, gap, above, lateral, bench, lead, revenue, cost, margin, total, shape: have.map((x, l) => (l ? x + lateral[l] : heads)) });
     for (let l = 1; l < 5; l++) N[l][0] += lateral[l];
   }
   return rows;
@@ -161,7 +165,8 @@ export function best(p, f = totals(p)) {
 // KI bis 2031 kommt hier nicht vor. Deshalb kann die Frage warten, solange 2028 neu entschieden wird.
 export function shortfall(p) {
   const r = simulate(p, 0)[0], work = r.need[0], stay = r.have[0], help = Math.min(r.above, Math.max(0, work - stay));
-  return { today: startShape(p).map(sum)[0], work, stay, help, open: Math.max(0, work - stay - help) };
+  const open = Math.max(0, work - stay - help);
+  return { today: setup(p).today[0], work, stay, help, open, hires: open / p.firstYear };
 }
 
 // Zwei Zahlen gelten als fast gleich gut, wenn sie bis 2034 höchstens 2.000 Euro je Person der Einheit trennen, bei 1.000 Personen also 2 Mio. Euro.
@@ -188,7 +193,7 @@ export function spread(p, { key, low, high }) {
 }
 
 // Spannen für die Balken, in Prozent.
-export const SPANS = { growth: [0, 10], leave: [80, 115], ai27: [0, 10], ai31: [10, 65], offshore: [0, 10], hireable: [30, 100], juniorPrice: [70, 100], fixedPrice: [35, 90] };
+export const SPANS = { growth: [0, 10], leave: [80, 115], ai27: [0, 10], ai31: [10, 65], offshore: [0, 10], hireable: [30, 100], juniorPrice: [70, 100], fixedPrice: [35, 90], firstYear: [50, 100] };
 
 // Raute nach BDU: der Schwerpunkt liegt auf der mittleren Ebene (Senior Consultants und Manager).
 export const isDiamond = (shape) => shape[1] + shape[2] > shape[0];
