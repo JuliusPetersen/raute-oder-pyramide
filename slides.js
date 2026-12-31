@@ -27,9 +27,11 @@ function bars(x, slide, list) {
 export async function buildDeck(d) {
   const x = new (await library())();
   x.layout = "LAYOUT_WIDE"; x.title = "Einstellungen 2027"; x.theme = { headFontFace: FONT, bodyFontFace: FONT };
+  // Echte Titelfelder, damit Gliederung, Suche und Vorlesehilfen in PowerPoint die Überschrift finden.
+  x.defineSlideMaster({ title: "VORLAGE", background: { color: "FFFFFF" }, objects: [{ placeholder: { options: { name: "titel", type: "title", x: 0.6, y: 0.45, w: 12.1, h: 1, fontSize: 26, bold: true, color: INK, fontFace: FONT, align: "left", valign: "top", margin: 0 }, text: "" } }] });
   const frame = (title, notes) => {
-    const s = x.addSlide();
-    s.addText(title, { x: 0.6, y: 0.45, w: 12.1, h: 1, fontSize: 26, bold: true, color: INK, fontFace: FONT, valign: "top", margin: 0, fit: "shrink" });
+    const s = x.addSlide({ masterName: "VORLAGE" });
+    s.addText(title, { placeholder: "titel" });
     s.addText(d.source, { x: 0.6, y: 6.92, w: 12.1, h: 0.3, fontSize: 10, color: INK2, fontFace: FONT, margin: 0 });
     s.addNotes(notes);
     return s;

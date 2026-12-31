@@ -10,7 +10,7 @@ export const DEFAULTS = {
   years: 8,            // 2027 bis 2034: der Jahrgang 2027 wird 2033 zu Managern
   total: 1000,
   // Annahmen, über die man streiten kann
-  growth: 0.05,        // Wachstum der Projektarbeit pro Jahr
+  growth: 0.03,        // Wachstum der Projektarbeit pro Jahr, gerundet nach dem Konzernumsatz in der Region mit Deutschland
   leave: 1,            // Fluktuation ab 2027 gegenüber heute
   ai27: 0.05,          // Anteil der Einstiegsarbeit, der schon 2027 wegfällt
   ai31: 0.25,          // Anteil der Einstiegsarbeit, der bis 2031 wegfällt, dazwischen gleichmäßig
@@ -18,6 +18,7 @@ export const DEFAULTS = {
   passOn: 0.5,         // Anteil der Ersparnis, den Kunden bei Festpreisen bekommen
   juniorPrice: 1,      // Tagessatz für Einstiegsarbeit gegenüber heute
   hireable: 1,         // Anteil der Lücken ab Senior Consultant, der am Markt zu füllen ist
+  offshore: 0,         // Anteil der Einstiegsarbeit, der ab 2027 zusätzlich an Near- und Offshore-Teams geht
   // Rahmen
   aiSenior: 0.5,       // KI wirkt auf Arbeit von Senior Consultants halb so stark
   ramp: 4,             // Jahre von 2027 bis zum vollen Wegfall (2031)
@@ -74,7 +75,8 @@ export function simulate(p, hire, fixedYears = 1, s = setup(p)) {
     N = ageOneYear(N, t ? s.leaveLater : s.leave);
     const ai = p.ai27 + (s.last - p.ai27) * Math.min(1, t / p.ramp);
     const volume = (1 + p.growth) * Math.pow(1 + s.growthLater, t);
-    const before = s.today.map((x) => x * volume);
+    // Was an andere Länder geht, brauchen die eigenen Einsteiger nicht mehr zu tun. Sein Deckungsbeitrag hängt nicht an der Zahl und zählt hier nicht mit.
+    const before = s.today.map((x, l) => x * volume * (l === 0 ? 1 - p.offshore : 1));
     const need = before.map((x, l) => (l === 0 ? x * (1 - ai) : l === 1 ? x * (1 - ai * p.aiSenior) : x));
 
     // Wer oben übrig ist, übernimmt Arbeit der Stufe darunter. Erst danach steht fest, wie viele Einsteiger fehlen.
@@ -154,6 +156,15 @@ export function best(p, f = totals(p)) {
   return { hire: top / 100, total: f(top) };
 }
 
+// Zwei Zahlen gelten als fast gleich gut, wenn sie bis 2034 höchstens 2.000 Euro je Person der Einheit trennen, bei 1.000 Personen also 2 Mio. Euro.
+// Der Unterschied ist kleiner als das, was die Annahmen hergeben. Dieselbe Grenze entscheidet, welche Frage warten kann.
+export const closeTo = (p) => 2 * (p.headcount ? sum(p.headcount) : p.total);
+export function nearBest(p, f = totals(p), top = best(p, f)) {
+  const parts = [];
+  for (let i = 0; i <= MAX; i++) if (top.total - f(i) <= closeTo(p)) { const last = parts.at(-1); if (last && last[1] === i - 1) last[1] = i; else parts.push([i, i]); }
+  return parts.map(([a, b]) => [a / 100, b / 100]);
+}
+
 // Wie weit bewegt eine Annahme die beste Zahl, und was kostet es, sich bei ihr zu irren?
 // Fünf Werte zwischen dem unteren und dem oberen, weil die Kurve nicht immer gerade läuft.
 export function spread(p, { key, low, high }, hire) {
@@ -166,16 +177,17 @@ export function spread(p, { key, low, high }, hire) {
 }
 
 // Spannen für die Balken, in Prozent.
-export const SPANS = { growth: [0, 10], leave: [80, 115], ai27: [0, 10], ai31: [10, 65], hireable: [30, 100], juniorPrice: [70, 100], fixedPrice: [35, 90] };
+export const SPANS = { growth: [0, 10], leave: [80, 115], ai27: [0, 10], ai31: [10, 65], offshore: [0, 10], hireable: [30, 100], juniorPrice: [70, 100], fixedPrice: [35, 90] };
 
 // Raute nach BDU: der Schwerpunkt liegt auf der mittleren Ebene (Senior Consultants und Manager).
 export const isDiamond = (shape) => shape[1] + shape[2] > shape[0];
 
 // Mehrere Einschätzungen, eine Zahl: die Einstellung mit dem kleinsten größten Verlust.
-export function common(views) {
+// signed: so viel ist schon unterschrieben, weniger geht nicht mehr.
+export function common(views, signed = 0) {
   const fs = views.map(totals), tops = views.map((v, k) => best(v, fs[k]));
   let pick = null;
-  for (let i = 0; i <= MAX; i++) {
+  for (let i = Math.min(MAX, Math.ceil(signed * 100 - 1e-9)); i <= MAX; i++) {
     const losses = fs.map((f, k) => tops[k].total - f(i)), worst = Math.max(...losses);
     if (!pick || worst < pick.worst - 1e-9) pick = { hire: i / 100, worst, losses };
   }
