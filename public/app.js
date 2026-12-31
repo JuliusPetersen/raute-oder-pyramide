@@ -2,6 +2,7 @@ import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, nearBest, clo
 import { SOURCES } from "./sources.js";
 import { QUESTIONS, MAX_ANSWERS, cleanLabel, parse, read, tokens, write } from "./answers.js";
 import { lookBack } from "./history.js";
+import { sheetWithAnswers, sheetWithoutAnswers, mailText } from "./session.js";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (Math.abs(x) < 0.5 / 10 ** d ? 0 : x).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
@@ -321,7 +322,8 @@ function drawMemo(p, rows, top, c, moved) {
   const options = { head: ["Möglichkeit", "Absolventen", "Von heute", lossHead], rows: choices.map(([x, n]) => { const loss = lossAt(x / 100); return [n, heads(x / 100), `${num(x)}\u00a0%`, loss < 50 ? "keiner" : mio(loss)]; }), hot };
 
   const kids = [H("Beschlussvorschlag"), P(ask, "ask")];
-  let side, bars, barTitle, barNote = "", table, scenes = null, decide;
+  let side, bars, barTitle, barNote = "", table, scenes = null, decide, sheet;
+  const plan = `Für 2027 planen wir mit ${heads(h)} Absolventen${band ? `, die Spanne geht von ${heads(band[0])} bis ${heads(band[1])}` : ""}.`;
   if (round) {
     const worst = lossAt(h), hires = c.tops.map((t) => t.hire), low = Math.min(...hires), high = Math.max(...hires);
     const why = `${fake ? "Testlauf mit erfundenen Antworten. " : ""}Wir haben vorab ${LITTLE[state.voices.length]} Einschätzungen eingeholt. ${low === high ? `Alle ergeben ${pct(low)}.` : `Einzeln ergeben sie beste Zahlen von ${pct(low)} bis ${pct(high)}.`} Mit ${pct(h)} verliert die Einheit bis 2034 ${risk(worst)}, wenn eine davon ganz stimmt.${worst - c.worst > 50 ? ` Mit ${pct(c.hire)} wären es höchstens ${mio(c.worst)}.` : ` Fast gleich gut sind ${spans(c.range)}.`}`;
@@ -331,6 +333,7 @@ function drawMemo(p, rows, top, c, moved) {
     const says = (s) => (gap(s, p) ? points(gap(s, p)) : "einig"), costs = (s) => (s.cost < 50 ? "nichts" : mio(s.cost)), knows = (s) => (sureOf(s).length ? `${join(sureOf(s))} ${sureOf(s).length > 1 ? "haben" : "hat"} Zahlen` : WHO[s.key]);
     kids.push(H("Warum diese Zahl"), P(why), grid("options", options.head, options.rows, hot), H("Worüber wir reden müssen"), P(first), grid("talk", ["Frage", "Antworten", "Abstand", "Ein Irrtum kostet bis zu", "Wer es wissen kann"], c.stakes.map((s) => [name(s), range(s), says(s), costs(s), knows(s)])), P(next));
     side = { head: "Warum diese Zahl", text: why };
+    sheet = sheetWithAnswers({ plan, voices: state.voices, names: state.voices.map(called), talk, rest, mio, close });
     bars = c.stakes.map((s) => [name(s), s]); barTitle = "So weit wandert die beste Zahl zwischen den Antworten auf diese Frage, in Prozent der heutigen Einstellungen"; barNote = "Die Balken gehen vom mittleren Wert der Runde aus. Der Vorschlag hält den größten Verlust klein und kann deshalb daneben liegen.";
     table = { title: talk.length ? `Zuerst ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Kostet bis zu", "Wer prüft", "Bis wann"], widths: [1.25, 1.3, 0.95, 1.2, 1.05],
       rows: c.stakes.map((s) => [name(s), range(s), costs(s), sureOf(s)[0] || CHECK[s.key], s.cost >= close ? "[Datum]" : "Mitte 2027"]), close: `${compare(c.stakes, close, p)}${talk.length ? later : ""}`, notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
@@ -350,6 +353,8 @@ function drawMemo(p, rows, top, c, moved) {
     const UNIT = { growth: " pro Jahr", leave: " von heute", ai27: " der Einstiegsarbeit", offshore: " zusätzlich", firstYear: " des ersten Jahres" };
     const need = [["growth", g], ["leave", l], ["ai27", a], ["offshore", o], ["firstYear", f]].map(([k, other]) => [k, BELIEFS.find((x) => x.key === k).name, pct(b[k]) + UNIT[k], pct(other), alt(k === "ai27" ? { ai27: other, ai31: Math.max(other, b.ai31) } : { [k]: other })]);
     kids.push(H("Was wir vor der Entscheidung prüfen"), grid("inputs", ["Wert für 2027", "Annahme", "Woher er kommen kann", "Kommt es anders"], need.map(([k, n, now, other, then]) => [n, now, WHO[k], `Bei ${other} sind es ${then}`])), P(next));
+    const dear = need.map(([k, n]) => ({ name: n, cost: moved[k].cost })).sort((x, y) => y.cost - x.cost)[0];
+    sheet = sheetWithoutAnswers({ plan, first: dear, later: !matters(moved.ai31), mio });
     side = { head: "Die Rechnung für 2027", sum: [["Stellen im Einstieg", num(s.work)], ["Einsteiger, die bleiben", "−\u2009" + num(s.stay)], ["Erfahrene, die aushelfen", "−\u2009" + num(s.help)], ["Es fehlen rund", num(p.firstYear < 1 ? s.open : fits ? top.hire * today : s.open)]], text: [p.firstYear < 1 ? `Neue arbeiten im ersten Jahr nur ${pct(p.firstYear)} der Zeit, das macht ${num(s.hires)}.` : "", fits ? "" : `Bis 2034 gerechnet sind ${heads(top.hire)} besser.`].filter(Boolean).join(" ") };
     bars = ["growth", "leave", "ai27", "offshore", "firstYear", "ai31"].map((k) => [BELIEFS.find((x) => x.key === k).name, moved[k]]); barTitle = "So weit wandert die beste Zahl, wenn sich nur diese Annahme ändert, in Prozent der heutigen Einstellungen";
     table = { title: "Fünf Werte prüfen wir, bevor wir endgültig entscheiden", head: ["Wert für 2027", "Annahme", "Wer prüft", "Bis wann"], widths: [1.45, 1.85, 1.45, 1.0], rows: need.map(([k, n, now]) => [n, now, CHECK[k], "[Datum]"]), close: `Alle antworten einzeln, bevor wir darüber sprechen.${wait.includes("ai31") ? " KI bis 2031 fragen wir mit ab, für 2027 kann sie warten." : ""}`, notes: "Der Fragebogen dafür liegt auf der Seite mit dem Modell. Zuständige sind ein Vorschlag, die Termine setzt das CEO Office." };
@@ -361,11 +366,12 @@ function drawMemo(p, rows, top, c, moved) {
   const source = `Modellrechnung ${own}, ohne interne Daten von Capgemini.${fake} Stand ${day}.`, whole = `Der gesamte Deckungsbeitrag von 2027 bis 2034 liegt im Modell bei ${mio(top.total)}.`;
   kids.push(el("p", { class: "note", text: `${source} ${was} ${whole} Zuständigkeiten sind ein Vorschlag.` }));
   $("memo").replaceChildren(...kids);
+  $("sheet").replaceChildren(...sheet.map(([t, text]) => el("li", {}, el("strong", { text: t + "." }), " " + text)));
   const span = band ? `, Spanne ${heads(band[0])} bis ${heads(band[1])}` : "";
   const under = `Für ${num(size)} Beraterinnen und Berater${round ? `, aus ${LITTLE[state.voices.length]} Einschätzungen` : ` bei ${pct(b.growth)} Wachstum`}.${band ? ` Von ${heads(band[0])} bis ${heads(band[1])} kostet es bis 2034 höchstens ${mio(close)} mehr.` : ""}`;
   lastMemo = { under, was, scenes, barNote, title: `Für 2027 planen wir mit ${heads(h)} Absolventen, heute sind es ${num(today)}`, options, side, table, source, barTitle, mark: Math.round(h * 100), bars: bars.map(([label, m]) => ({ label, lo: Math.round(m.lo * 100), hi: Math.round(m.hi * 100) })),
     decide: [`Wir planen 2027 mit ${heads(h)} Absolventen${span}.`, ...decide],
-    notes: `${whole} ${round ? "Der größte Verlust gilt, wenn eine der Antworten ganz stimmt." : "Der Verlust misst den Abstand zur besten Zahl."}` };
+    notes: `Ablauf der Sitzung\n${sheet.map(([t, text], i) => `${i + 1}. ${t}. ${text}`).join("\n")}\n\n${whole} ${round ? "Der größte Verlust gilt, wenn eine der Antworten ganz stimmt." : "Der Verlust misst den Abstand zur besten Zahl."}` };
 }
 
 /* ---------- Eigene Zahlen ---------- */
@@ -488,7 +494,7 @@ $("yearsBox").addEventListener("toggle", schedule);
 $("print").addEventListener("click", () => { document.body.classList.add("memo-only"); window.print(); });
 addEventListener("afterprint", () => document.body.classList.remove("memo-only"));
 $("share").addEventListener("click", (e) => copy(e.currentTarget, link(), "Link kopiert", Object.keys(state.own).length || state.signed ? ", ohne eigene Werte und Verträge" : "")); // Eigene Werte können vertraulich sein und stehen nie im Link.
-$("copyBallot").addEventListener("click", (e) => copy(e.currentTarget, new URL("stimme.html", location.href.split("#")[0]).href, "Link kopiert"));
+$("copyBallot").addEventListener("click", (e) => copy(e.currentTarget, mailText(new URL("stimme.html", location.href.split("#")[0]).href), "Mail kopiert"));
 $("fillPaste").addEventListener("click", () => { $("paste").value = EXAMPLE.map((v) => write(v, v.name.replace("Beispiel", "Test"))).join("\n\n"); $("take").focus(); });
 $("take").addEventListener("click", () => {
   const { good, bad } = read($("paste").value), kept = state.example ? [] : state.voices, id = (v) => [v.id, v.name, ...tokens(v)].join("|");

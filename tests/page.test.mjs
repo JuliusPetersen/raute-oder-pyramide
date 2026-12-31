@@ -83,3 +83,19 @@ test("die Seite lädt nichts von fremden Servern", () => {
 test("der Rückblick im Text stimmt", () => {
   assert.equal(facts.backYear, 2023); says("mehr als 2 Millionen Euro"); says("mit Zukäufen"); says("von sieben Jahren");
 });
+
+test("Der Ablauf für die Sitzung folgt dem Geld und nennt die Leute an den Rändern", async () => {
+  const { sheetWithAnswers, sheetWithoutAnswers, mailText } = await import("../public/session.js");
+  const voices = [{ values: [2, null, 10, 65, 5], sure: [2] }, { values: [3, 100, null, 25, null], sure: [1] }, { values: [8, 95, 0, 10, 0], sure: [0] }], names = ["Test Delivery", "Test HR", "Test Vertrieb"];
+  const talk = [{ key: "ai27", cost: 6700 }, { key: "growth", cost: 5300 }], rest = [{ key: "leave", cost: 900 }, { key: "ai31", cost: 0 }], mio = (x) => `${x / 1000} Mio. €`;
+  const steps = sheetWithAnswers({ plan: "Plan.", voices, names, talk, rest, mio, close: 2000 });
+  assert.equal(steps.length, 5);
+  assert.match(steps[1][0], /^KI im Jahr 2027, daran hängen bis zu 6\.7 Mio/);
+  assert.match(steps[1][1], /^Vertrieb sagt 0.%, Delivery sagt 10.%\. .*Eigene Zahlen hat Delivery\.$/);
+  assert.match(steps[2][1], /^Delivery sagt .*Vertrieb sagt .*8/);
+  assert.match(steps[3][0], /^Fluktuation und KI bis 2031 nur vorlesen/);
+  assert.match(steps.at(-1)[0], /Beschluss/);
+  assert.match(sheetWithAnswers({ plan: "", voices: [{ values: [1, null, null, null, null] }, { values: [1, null, null, null, null] }, { values: [9, null, null, null, null] }], names: ["A", "B", "C"], talk: [{ key: "growth", cost: 5000 }], rest: [], mio, close: 2000 })[1][1], /^A und B sagen .*C sagt .*niemand/);
+  assert.match(sheetWithoutAnswers({ plan: "", first: { name: "Nachfrage", cost: 8500 }, later: true, mio })[1][0], /Nachfrage/);
+  assert.match(mailText("https://beispiel.test/stimme.html"), /https:\/\/beispiel\.test\/stimme\.html/);
+});

@@ -2,9 +2,9 @@
 
 Wie viele Absolventen soll eine Strategieberatung 2027 einstellen, wenn niemand weiß, wie viel Einstiegsarbeit KI bis 2031 übernimmt?
 
-2031 kommt in der Rechnung für 2027 nicht vor. Diese Seite hilft einem CEO Office, das vor der Sitzung zu zeigen. Ein Fragebogen holt die Einschätzungen der Runde einzeln ein. Das Modell berechnet, was ein Irrtum bei jeder Frage kostet, und nennt eine gemeinsame Zahl. Daraus entstehen die Vorlage und zwei PowerPoint-Folien für den Beschluss. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
+2031 kommt in der Rechnung für 2027 nicht vor. Diese Seite hilft einem CEO Office, das vor der Sitzung zu zeigen. Ein Fragebogen holt die Einschätzungen der Runde einzeln ein. Das Modell berechnet, was ein Irrtum bei jeder Frage kostet, und nennt eine gemeinsame Zahl. Daraus entstehen die Vorlage, zwei PowerPoint-Folien für den Beschluss und ein Ablauf, der sagt, wer in der Sitzung zuerst spricht. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
 
-Zur Seite: https://raute-oder-pyramide.bot-pulse.workers.dev
+Zur Seite: https://juliuspetersen.github.io/raute-oder-pyramide/
 
 ## Was herauskommt
 
@@ -24,6 +24,7 @@ Gehälter, Fluktuation und Wachstum stammen aus öffentlichen Angaben zu Capgemi
 | `public/model.js` | Rechenmodell, läuft im Browser und in Node |
 | `public/app.js` | Bedienung und Darstellung |
 | `public/stimme.html`, `stimme.js`, `answers.js` | Fragebogen und das Textformat, in dem Antworten zurückkommen. Kein Server, nichts wird gespeichert |
+| `public/session.js` | Ablauf für die Moderation und die Mail an die Runde |
 | `public/history.js` | Wachstum der Strategieberatung seit 2019 und der Rückblick |
 | `public/slides.js` | PowerPoint-Export, die Bibliothek PptxGenJS liegt in `public/vendor` |
 | `public/sources.js` | jede Annahme mit Quelle oder dem Hinweis, dass sie geschätzt ist |
