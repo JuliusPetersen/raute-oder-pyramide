@@ -22,9 +22,9 @@ export const DEFAULTS = {
   aiSenior: 0.5,       // KI wirkt auf Arbeit von Senior Consultants halb so stark
   ramp: 4,             // Jahre von 2027 bis zum vollen Wegfall (2031)
   startGrowth: 0.05,   // Wachstum, mit dem die heutige Form entstanden ist
-  attrition: [0.223, 0.223, 0.171, 0.128, 0.128],
+  attrition: [0.223, 0.171, 0.128, 0.128, 0.128], // Konzernstufen A und B, C, dann D bis F
   stay: [3, 3, 3, 4],
-  pay: [69, 89, 108, 144, 203],            // Tsd. Euro Gesamtvergütung pro Jahr
+  pay: [61, 72, 90, 119, 158],             // Tsd. Euro pro Jahr, Angaben von Beschäftigten bei Capgemini Invent
   payroll: 1.21,       // Arbeitgeberanteile
   overhead: 18,        // Tsd. Euro je Kopf für Büro, Technik, Weiterbildung
   rate: [950, 1150, 1350, 1500, 1600],     // Euro pro Tag
@@ -180,4 +180,19 @@ export function common(views) {
     if (!pick || worst < pick.worst - 1e-9) pick = { hire: i / 100, worst, losses };
   }
   return { ...pick, tops, views };
+}
+
+// Worüber muss die Runde reden? Je Frage wandern nur die Antworten auf diese Frage, alle anderen stehen auf dem mittleren Wert.
+// cost ist der größte Verlust, wenn die Zahl einer Person gilt und eine andere recht behält.
+const QUESTIONS = ["growth", "leave", "ai27", "ai31"];
+export const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+export function stakes(views) {
+  const mid = { ...views[0] };
+  for (const k of QUESTIONS) mid[k] = median(views.map((v) => v[k]));
+  return QUESTIONS.map((key) => {
+    const values = [...new Set(views.map((v) => v[key]))].sort((a, b) => a - b);
+    const cases = values.map((v) => ({ ...mid, [key]: v })), tops = cases.map((q) => best(q)), hires = tops.map((t) => t.hire);
+    const cost = Math.max(...cases.flatMap((q, i) => hires.map((h) => tops[i].total - result(q, h))));
+    return { key, low: values[0], high: values.at(-1), lo: Math.min(...hires), hi: Math.max(...hires), cost };
+  }).sort((a, b) => b.cost - a.cost || b.hi - b.lo - (a.hi - a.lo));
 }
