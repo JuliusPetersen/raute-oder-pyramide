@@ -40,3 +40,10 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 
 ## Noch nicht geprüft
 Niemand aus einer Beratung hat das Modell bisher benutzt. Offen ist, ob Stufen und Verweildauern passen, ob ein Gremium seine Annahmen einzeln abgeben will und ob Projektdaten den KI-Anteil messbar machen.
+
+## Erster Test
+- **Annahme.** Vor der Sitzung liegen die Einschätzungen weiter auseinander, als die Runde glaubt, und zwar bei Fragen für 2027.
+- **Aufbau.** Vier Personen füllen den Fragebogen aus, bevor das Thema auf der Tagesordnung steht.
+- **Erfolg.** Alle sind in fünf Minuten fertig, und die Runde beginnt mit dem teuersten Streitpunkt.
+- **Abbruch.** Antworten alle fast gleich oder will niemand Zahlen nennen, reicht eine Mail mit drei Fragen.
+- **Später.** Mitte 2027 werden Nachfrage und Kündigungen mit den Antworten verglichen.
