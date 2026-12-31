@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { facts, swing, table } from "../scripts/facts.mjs";
-import { BDU_PAY } from "../scripts/facts.mjs";
+import { BDU_PAY, facts, grid, swing, table } from "../scripts/facts.mjs";
 import { GROWTH } from "../public/history.js";
-import { DEFAULTS, SPANS, best, isDiamond, simulate, startShape } from "../public/model.js";
+import { DEFAULTS, SPANS, best, closeTo, isDiamond, simulate, spread, startShape } from "../public/model.js";
 import { SOURCES } from "../public/sources.js";
 const root = new URL("../public/", import.meta.url), read = (f) => readFileSync(new URL(f, root), "utf8");
 const html = read("index.html"), js = read("app.js"), css = read("style.css");
+const says = (text, where = html) => assert.ok(where.replace(/<[^>]+>/g, "").includes(text), "fehlt: " + text);
 
 test("jede markierte Zahl im Text stimmt mit dem Modell überein", () => {
   const found = [...html.matchAll(/data-fact="(\w+)">([^<]+)</g)];
@@ -16,16 +16,24 @@ test("jede markierte Zahl im Text stimmt mit dem Modell überein", () => {
   assert.deepEqual([...new Set(found.map((f) => f[1]))].sort(), Object.keys(facts).sort());
 });
 
-test("die Raute von 2031 verschiebt die Zahl für 2027 in keiner Grundeinstellung stark", () => {
+test("der Blick auf 2031 verschiebt die Zahl für 2027 in keiner Grundeinstellung", () => {
   const rows = Object.values(table);
-  assert.equal(rows.length, 10); assert.match(html, /zehn anderen Grundeinstellungen/);
-  for (const x of rows) assert.ok(x.ai31 < Math.min(x.growth, x.leave), JSON.stringify(x));
-  assert.equal(rows.filter((x) => x.ai27 >= 20 && x.ai27 > x.ai31).length, 9); assert.match(html, /KI im Jahr 2027 zählt in neun davon/);
-  assert.ok(swing("ai31") <= 10 && swing("juniorPrice") === 0 && swing("fixedPrice") === 0 && ["growth", "leave", "ai27"].every((k) => swing(k) > 20));
+  assert.equal(rows.length, 10); says("zehn andere Grundeinstellungen");
+  for (const x of rows) { assert.equal(x.ai31, 0); assert.ok(Math.min(x.growth, x.leave, x.ai27) >= facts.robustNow); }
+  assert.equal(swing("ai31"), 0); assert.equal(facts.endLow, facts.endHigh); assert.ok(["growth", "leave", "ai27"].every((k) => swing(k) > 20));
+  for (const k of ["hireable", "fixedPrice"]) assert.equal(swing(k), 0);
 });
 
-test("Nachfrage und Fluktuation ab 2028 ändern die Zahl für 2027 nicht", () => {
-  assert.equal(facts.laterPct, facts.bestPct);
+test("die Grenzen der Aussage sind vollständig genannt", () => {
+  // Wo der Blick auf 2031 mehr als 1 Mio. Euro kostet, muss der Text es sagen: 5 bis 8 Prozent Wachstum, bei 4 erst ab dem genannten KI-Wert.
+  for (const x of grid) if (x.cost > 1000) assert.ok((x.growth >= 5 && x.growth <= 8) || (x.growth === 4 && x.now >= facts.endFrom4), JSON.stringify(x));
+  says("Bei 5 bis 8 Prozent Wachstum"); says(`Bei 4 Prozent passiert das erst ab ${facts.endFrom4} Prozent KI`);
+});
+
+test("der größte Streit ist nicht der teuerste", () => {
+  const top = best(DEFAULTS), rows = ["growth", "leave", "ai27", "ai31"].map((key) => { const [low, high] = SPANS[key]; return { key, gap: high - low, cost: spread(DEFAULTS, { key, low, high }, top.hire).cost }; });
+  const by = (k) => [...rows].sort((a, b) => b[k] - a[k]).map((r) => r.key);
+  assert.equal(by("gap")[0], "ai31"); assert.equal(by("cost").at(-1), "ai31"); assert.ok(rows.filter((r) => r.key !== "ai31").every((r) => r.cost > closeTo(DEFAULTS)));
 });
 
 test("die beiden Zukünfte sehen so aus, wie es darunter steht", () => {
@@ -36,10 +44,11 @@ test("die beiden Zukünfte sehen so aus, wie es darunter steht", () => {
 test("die Quellentabelle nennt die Werte aus dem Modell", () => {
   const v = Object.fromEntries(SOURCES.map((s) => [s.name, s.value.replaceAll("\u00a0", " ")]));
   assert.ok(v["Nachfrage"].startsWith(`${DEFAULTS.growth * 100} %`)); assert.ok(v["KI im Jahr 2027"].startsWith(`${DEFAULTS.ai27 * 100} %`)); assert.ok(v["KI bis 2031"].startsWith(`${DEFAULTS.ai31 * 100} %`));
-  for (const [name, key] of [["Nachfrage", "growth"], ["Fluktuation ab 2027", "leave"], ["KI im Jahr 2027", "ai27"], ["KI bis 2031", "ai31"], ["Festpreise", "fixedPrice"]]) assert.ok(v[name].endsWith(`Spanne ${SPANS[key][0]} bis ${SPANS[key][1]} %`), name); assert.ok(v["Festpreise"].startsWith(`${DEFAULTS.fixedPrice * 100} %`));
+  for (const [name, key] of [["Nachfrage", "growth"], ["Fluktuation ab 2027", "leave"], ["KI im Jahr 2027", "ai27"], ["KI bis 2031", "ai31"], ["Festpreise", "fixedPrice"], ["Near- und Offshore", "offshore"]]) assert.ok(v[name].endsWith(`Spanne ${SPANS[key][0]} bis ${SPANS[key][1]} %`), name); assert.ok(v["Festpreise"].startsWith(`${DEFAULTS.fixedPrice * 100} %`));
   assert.equal(v["Vergütung"], "61, 72, 90, 119 und 158 Tsd. €"); assert.deepEqual(DEFAULTS.pay, [61, 72, 90, 119, 158]);
   assert.match(SOURCES.find((s) => s.name === "Vergütung").note, /69, 89, 108, 144 und 203/); assert.deepEqual(BDU_PAY, [69, 89, 108, 144, 203]);
-  assert.equal(facts.payRate, "90"); assert.equal(Math.round(best({ ...DEFAULTS, attrition: [0.223, 0.171, 0.171, 0.128, 0.128] }).hire * 100), 90);
+  for (const [name, o] of [["Vergütung", { pay: BDU_PAY }], ["Fluktuation", { attrition: [0.223, 0.171, 0.171, 0.128, 0.128] }]]) assert.ok(SOURCES.find((s) => s.name === name).note.replaceAll("\u00a0", " ").includes(`bleibt es bei ${Math.round(best({ ...DEFAULTS, ...o }).hire * 100)} %`), name);
+  for (const passOn of [0, 1]) assert.equal(best({ ...DEFAULTS, passOn }).hire, best(DEFAULTS).hire);
   assert.equal(v["Heutige Form"], startShape(DEFAULTS).map((r) => Math.round(r.reduce((a, b) => a + b))).join(", ").replace(/, (\d+)$/, " und $1") + " Personen je Stufe");
   assert.deepEqual(DEFAULTS.attrition, [0.223, 0.171, 0.128, 0.128, 0.128]);
   for (const [year, g] of Object.entries(GROWTH)) assert.ok(v["Wachstum der Strategieberatung bei Capgemini"].includes((g * 100).toFixed(1).replace(".", ",") + " %"), year);
@@ -64,6 +73,5 @@ test("die Seite lädt nichts von fremden Servern", () => {
 });
 
 test("der Rückblick im Text stimmt", () => {
-  assert.equal(facts.backYear, 2023); assert.ok(GROWTH[2022] > 0.275 && GROWTH[2022] < 0.285 && GROWTH[2023] > 0.085 && GROWTH[2023] < 0.095);
-  assert.match(html, /als das Wachstum von 28 auf 9 Prozent fiel/); assert.match(html, /enthalten Zukäufe/);
+  assert.equal(facts.backYear, 2023); says("mehr als 2 Millionen Euro"); says("mit Zukäufen"); says("von sieben Jahren");
 });

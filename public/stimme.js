@@ -1,11 +1,11 @@
 import { QUESTIONS, write } from "./answers.js";
-const $ = (id) => document.getElementById(id), touched = new Set();
+const $ = (id) => document.getElementById(id), touched = new Set(), mark = Math.random().toString(36).slice(2, 6);
 for (const q of QUESTIONS) {
   const box = document.createElement("div"), id = "q-" + q.key;
   box.className = "question";
   const label = Object.assign(document.createElement("label"), { htmlFor: id, textContent: q.ask });
   const hint = Object.assign(document.createElement("p"), { className: "note", id: id + "-h", textContent: q.hint });
-  const out = Object.assign(document.createElement("output"), { id: id + "-v", textContent: "noch offen" });
+  const out = Object.assign(document.createElement("output"), { id: id + "-v", textContent: "noch offen, bitte auf die Linie klicken" });
   const input = Object.assign(document.createElement("input"), { type: "range", id, min: q.min, max: q.max, step: q.step, value: q.mid });
   const ends = document.createElement("p");
   ends.className = "ends"; ends.setAttribute("aria-hidden", "true");
@@ -29,7 +29,7 @@ function show(input, value) {
   if (touched.has(q.key)) { $(input.id + "-v").textContent = q.say(value); input.setAttribute("aria-valuetext", q.say(value)); }
 }
 $("form").addEventListener("submit", (e) => e.preventDefault());
-const text = () => write(QUESTIONS.map((q) => +$("q-" + q.key).value), $("label").value);
+const text = () => write(QUESTIONS.map((q) => +$("q-" + q.key).value), $("label").value, mark);
 function draw() {
   const open = QUESTIONS.length - touched.size;
   $("state").textContent = open ? `${open === 1 ? "Eine Frage ist" : open + " Fragen sind"} noch offen.` : "Kopieren und zurück an das CEO Office schicken.";

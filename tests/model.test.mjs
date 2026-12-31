@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULTS, best, common, isDiamond, median, result, simulate, stakes, startShape } from "../public/model.js";
+import { DEFAULTS, best, common, isDiamond, median, nearBest, result, simulate, stakes, startShape } from "../public/model.js";
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} statt ${b}`);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -33,7 +33,7 @@ test("Personen gehen nicht verloren", () => {
 
 test("Umsatz und Kosten des ersten Jahres von Hand", () => {
   // Mit 5 Prozent mehr Einstellungen wächst jede Stufe genau um 5 Prozent, es gibt weder Lücken noch Leerlauf.
-  const p = P({ ai27: 0, ai31: 0, passOn: 0 }), r = simulate(p, 1.05)[0], h = startShape(p).map((x) => sum(x) * 1.05);
+  const p = P({ growth: 0.05, ai27: 0, ai31: 0, passOn: 0 }), r = simulate(p, 1.05)[0], h = startShape(p).map((x) => sum(x) * 1.05);
   const revenue = sum(h.map((x, l) => (x * p.rate[l] * 220 * p.utilisation[l]) / 1000));
   const cost = sum(h.map((x, l) => x * (p.pay[l] * 1.21 + 18))) + startShape(p)[0][0] * 1.05 * 10;
   near(r.revenue, revenue, 1e-6); near(r.cost, cost, 1e-6);
@@ -109,4 +109,23 @@ test("die Streitpunkte stehen nach Kosten geordnet und Einigkeit kostet nichts",
 
 test("der mittlere Wert stimmt bei gerader und ungerader Zahl von Antworten", () => {
   assert.equal(median([3, 1, 2]), 2); assert.equal(median([4, 1, 2, 3]), 2.5); assert.equal(median([7]), 7);
+});
+
+test("fast gleich gut heißt höchstens 2.000 Euro je Person", () => {
+  for (const o of [{}, { growth: 0.05, ai27: 0.12 }, { total: 200 }]) {
+    const p = P(o), top = best(p), parts = nearBest(p), inside = (h) => parts.some(([a, b]) => h >= a - 1e-9 && h <= b + 1e-9);
+    assert.ok(inside(top.hire));
+    for (let i = 0; i <= 150; i++) assert.equal(inside(i / 100), top.total - result(p, i / 100) <= 2 * p.total, `${i}`);
+  }
+  assert.equal(best(P({ total: 200 })).hire, best(P()).hire);
+});
+
+test("schon unterschriebene Verträge setzen die Untergrenze", () => {
+  const views = [P({ growth: 0.01 }), P({ growth: 0.05 })], free = common(views);
+  assert.equal(common(views, 0.3).hire, free.hire); assert.equal(common(views, 1.1).hire, 1.1); assert.ok(common(views, 1.1).worst > free.worst);
+});
+
+test("was offshore geht, brauchen die eigenen Einsteiger nicht zu tun", () => {
+  const p = P({ offshore: 0.1 }), a = simulate(P(), 1)[0], b = simulate(p, 1)[0];
+  near(b.need[0], a.need[0] * 0.9); near(b.need[2], a.need[2]); assert.ok(best(p).hire < best(P()).hire);
 });

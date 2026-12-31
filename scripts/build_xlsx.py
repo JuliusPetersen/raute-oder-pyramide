@@ -23,7 +23,7 @@ JAHRE, STAY = D["years"], D["stay"]
 
 # Annahmen: Schlüssel, Text, Format, Herkunft
 SKALAR = [
-    ("growth", "Nachfrage, Wachstum der Projektarbeit pro Jahr", "pct", "Annahme. Lünendonk erwartet für Managementberatungen 7,2 % in 2027, der BDU meldet 0,5 % für 2025."),
+    ("growth", "Nachfrage, Wachstum der Projektarbeit pro Jahr", "pct", "Gerundet nach dem Wachstum von Capgemini in der Region Rest of Europe, 2,8 % in den ersten neun Monaten 2026."),
     ("leave", "Fluktuation ab 2027 gegenüber heute", "pct", "Annahme. 2023 lag sie im Konzern in den unteren Stufen rund 15 % höher als 2025."),
     ("ai27", "KI, Einstiegsarbeit, die schon 2027 wegfällt", "pct", "Annahme."),
     ("ai31", "KI, Einstiegsarbeit, die bis 2031 wegfällt", "pct", "Annahme, angelehnt an die Studie der Hochschule München von 2026."),
@@ -31,6 +31,7 @@ SKALAR = [
     ("juniorPrice", "Tagessatz für Einstiegsarbeit gegenüber heute", "pct", "Annahme."),
     ("fixedPrice", "Festpreise, Anteil am Umsatz", "pct", "Konzernwert. Rund 35 % wurden 2025 nach Zeit abgerechnet, sagt der Capgemini-Chef."),
     ("passOn", "Rabatt, Anteil der Ersparnis für Kunden bei Festpreisen", "pct", "Annahme."),
+    ("offshore", "Einstiegsarbeit, die ab 2027 zusätzlich an Near- und Offshore-Teams geht", "pct", "Eigene Entscheidung."),
     ("aiSenior", "Wirkung von KI bei Senior Consultants gegenüber dem Einstieg", "pct", "Annahme."),
     ("ramp", "Jahre von 2027 bis zum vollen Wegfall", "int", "Annahme."),
     ("startGrowth", "Bisheriges Wachstum der Einheit pro Jahr", "pct", "Annahme. Daraus ergibt sich die heutige Form."),
@@ -173,7 +174,7 @@ def block(blatt, start, hire, titel):
         S("ki", f"{A['ai27']}+(MAX({A['ai27']},{A['ai31']})-{A['ai27']})*MIN(1,{t}/{A['ramp']})")
         for l in range(5):
             heute = "+".join(A["start", l, k] for ll, k in zellen if ll == l)
-            S(("vor", l), f"({heute})*{R('vol')}")
+            S(("vor", l), f"({heute})*{R('vol')}" + (f"*(1-{A['offshore']})" if l == 0 else ""))
             S(("bed", l), R(("vor", l)) + (f"*(1-{R('ki')})" if l == 0 else f"*(1-{R('ki')}*{A['aiSenior']})" if l == 1 else ""))
         for l, k in zellen:
             p = c - 1
@@ -233,7 +234,7 @@ for i, h in enumerate(VARIANTEN):
     oben = ende + 3
 r = 10 + len(VARIANTEN)
 m.setze("Ergebnis", r, 0, "Ab 2028 stellt die Einheit so viele Einsteiger ein, wie Arbeit da ist. Die Prozentwerte in der Tabelle lassen sich ändern. Die Seite sucht die beste Zahl auf ein Prozent genau, hier hilft Ausprobieren.", "klein")
-m.setze("Ergebnis", r + 1, 0, "Unabhängige Arbeitsprobe von Julius Petersen. Keine internen Daten von Capgemini. Stand 30. Dezember 2026.", "klein")
+m.setze("Ergebnis", r + 1, 0, "Unabhängige Arbeitsprobe von Julius Petersen. Keine internen Daten von Capgemini. Stand 31. Dezember 2026.", "klein")
 
 ZIEL.parent.mkdir(parents=True, exist_ok=True)
 m.schreibe(ZIEL)

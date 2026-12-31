@@ -4,99 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wie viele Absolventen soll eine Strategieberatung 2027 einstellen?</title>
-<meta name="description" content="Ein Modell für das Executive Committee einer Beratung. Es zeigt, welche Annahmen die Einstellungen 2027 bewegen und welche warten können.">
+<meta name="description" content="Fragebogen, Modell und Vorlage für ein CEO Office. Vor der Sitzung zeigt sich, welcher Streit über die Einstellungen 2027 Geld kostet und welcher warten kann.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Wie viele Absolventen soll eine Strategieberatung 2027 einstellen?">
-<meta property="og:description" content="Raute oder Pyramide, durchgerechnet für 1.000 Beraterinnen und Berater. Welche Annahmen die Zahl für 2027 bewegen und welche warten können.">
+<meta property="og:description" content="Raute oder Pyramide, durchgerechnet für 1.000 Beraterinnen und Berater. Der größte Streit ist nicht der teuerste.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og.png">
+<meta property="og:url" content="https://raute-oder-pyramide.bot-pulse.workers.dev/">
+<meta property="og:image" content="https://raute-oder-pyramide.bot-pulse.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#modell">Zum Modell</a>
+<a class="skip" href="#runde">Zum Fragebogen</a>
 
 <header class="top wrap">
   <h1>Wie viele Absolventen soll eine Strategie&shy;beratung 2027 einstellen?</h1>
   <div class="lead">
-    <p>In einer Umfrage des Branchenverbands BDU erwarten 45 Prozent der Beratungen in fünf Jahren eine Raute, also die meisten Leute in der Mitte statt im Einstieg. Heute sind es 32 Prozent. <a href="#q-bdu-klima">BDU, April 2026</a>. Capgemini-Chef Aiman Ezzat glaubt auch, dass sich die Pyramide ändert, aber nicht an eine Raute ohne Juniors. <a href="#q-ezzat">CNBC-TV18, September 2026</a>.</p>
-    <p>Für die Einstellungen 2027 muss ein Executive Committee nicht klären, ob die Raute kommt. Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, verschiebt die beste Zahl in diesem Modell von <strong><span data-fact="endLow">90</span> auf <span data-fact="endHigh">80</span> Prozent</strong> der heutigen Einstellungen. Das gilt, solange für 2027 selbst alle dasselbe erwarten. Denn mehr zählt, was in diesem Jahr passiert, nämlich wie viel Arbeit kommt, wie viele Leute gehen und wie viel KI in diesem Jahr wirklich abnimmt.</p>
+    <p>Beratungen streiten darüber, ob KI ihre Pyramide zur Raute macht, also zu mehr Leuten in der Mitte als im Einstieg. 32 Prozent beschreiben sich heute schon so, in fünf Jahren erwarten es 45 Prozent. <a href="#q-bdu-klima">BDU, April 2026</a>. Capgemini-Chef Aiman Ezzat glaubt nicht an eine Raute ohne Juniors. <a href="#q-ezzat">CNBC-TV18, September 2026</a>.</p>
+    <p>Für die Einstellungen 2027 kann dieser Streit warten. In meinem Modell liegt die beste Zahl bei <strong><span data-fact="bestPct">82</span> Prozent von heute</strong>, ob KI bis 2031 nun 10 oder 65 Prozent der Einstiegsarbeit übernimmt. Teuer wird ein Irrtum über 2027 selbst. Mit dieser Seite fragt ein CEO Office die Runde vor der Sitzung einzeln ab, findet die teuersten Streitpunkte und hat danach <a href="#vorlage">zwei fertige Folien</a>.</p>
   </div>
-  <p class="ways">Für die Vorbereitung der Sitzung gibt es hier <a href="#runde">einen Fragebogen für die Runde</a>, <a href="#h-agenda">eine Reihenfolge der Streitpunkte</a> und <a href="#vorlage">eine fertige Vorlage, auch als PowerPoint</a>.</p>
   <p class="byline">Arbeitsprobe von Julius Petersen zur Bewerbung im CEO Office von Capgemini Invent. Unabhängig erstellt, ohne interne Daten.</p>
 </header>
 
-<section class="stage" id="modell" aria-labelledby="h-modell">
+<section class="stage" aria-labelledby="h-streit">
   <div class="wrap stage-grid">
-    <div class="people">
-      <h2 id="h-modell">So sieht die Einheit <output id="yearOut">2027</output> aus</h2>
-      <p class="shape-line" id="shapeLine" aria-live="polite"></p>
-      <div id="dots"></div>
-      <div class="years">
-        <button type="button" id="play" class="btn-stage">Jahre abspielen</button>
-        <label for="year" class="vh">Jahr</label>
-        <input type="range" id="year" min="2027" max="2034" step="1" value="2027">
-      </div>
-      <p class="legend"><span><span class="key key-new"></span>Jahrgang 2027</span> <span><span class="key key-old"></span>alle anderen</span> <span>Ein Punkt sind fünf Personen.</span></p>
+    <div>
+      <h2 id="h-streit">Der größte Streit ist nicht der teuerste</h2>
+      <p class="shape-line">Links die Spanne der Erwartungen in Prozentpunkten, begründet in den <a href="#quellen">Quellen</a>. Rechts, was ein Irrtum bis 2034 kostet.</p>
+      <div class="duel" id="duelStart"></div>
     </div>
-    <div class="decision">
-      <h2>Die Entscheidung</h2>
-      <label for="hire">Einstellungen 2027, gemessen an heute</label>
-      <p class="big"><output id="hireOut">90 %</output></p>
-      <input type="range" id="hire" min="0" max="150" step="1" value="90">
-      <p id="hireHeads"></p>
-      <button type="button" id="useBest" class="btn-stage">Beste Zahl übernehmen</button>
-      <dl class="effects">
-        <div><dt>Verlust gegenüber der besten Zahl</dt><dd id="eLoss"></dd></div>
-        <div><dt>Höchstens 1 Mio. € schlechter</dt><dd id="eBand"></dd></div>
-        <div><dt>Ohne Projekt im Jahr 2027</dt><dd id="eBench"></dd></div>
-        <div><dt>Einsteiger, die 2028 nötig wären</dt><dd id="eNext"></dd></div>
-      </dl>
-      <p class="stage-note">Beste Zahl heißt hier der höchste Deckungsbeitrag von 2027 bis 2034. Ab 2028 stellt die Einheit so viele Einsteiger ein, wie Arbeit da ist.</p>
+    <div class="answer">
+      <h2>Beste Zahl für 2027</h2>
+      <p class="big"><span data-fact="bestPct">82</span>&nbsp;%</p>
+      <p>der heutigen Einstellungen. Fast gleich gut sind <span data-fact="near">65 bis 90</span> Prozent.</p>
+      <p>Der Blick auf 2031 kostet hier nichts, weil die Einheit 2028 neu entscheidet. Schreibt sie die Zahl bis 2029 fest und die Raute kommt doch, kostet das <span data-fact="planLoss">26</span> Millionen Euro.</p>
+      <p class="stage-note">Gerechnet für 1.000 Beraterinnen und Berater mit 3 Prozent Wachstum. Ungefähr so stark wuchs Capgemini in den ersten neun Monaten 2026 in der <a href="#q-region">Region mit Deutschland</a>. Bei stärkerem Wachstum <a href="#grenzen">gilt das nicht immer</a>.</p>
     </div>
   </div>
 </section>
 
 <main>
-<section class="wrap" id="annahmen" aria-labelledby="h-ann">
-  <h2 id="h-ann">Was die Zahl für 2027 bewegt</h2>
-  <p class="intro">Der Balken zeigt, wie weit sich die beste Zahl bewegt, wenn nur diese eine Annahme vom unteren zum oberen Wert wandert. Darunter steht, was ein Irrtum bis 2034 kostet. Zieht die Regler auf eure eigene Einschätzung, der Rest der Seite rechnet mit.</p>
-  <div class="beliefs" id="beliefs"></div>
-  <div class="axis" aria-hidden="true"><span>0 %</span><span>50 %</span><span>100 %, heute</span></div>
-  <p class="finding">Im Standardfall zählen die ersten drei Annahmen, und von ihnen nur der Wert für 2027. Schrumpft die Nachfrage erst ab 2028 oder steigt die Fluktuation erst dann, bleibt die beste Zahl bei <span data-fact="laterPct">90</span> Prozent. Diese drei Werte lassen sich vor der Sitzung erfragen. Ein Irrtum über 2031 kostet höchstens <span data-fact="endCost">1,7</span> Millionen Euro. Zum Vergleich, ein Einstellungsstopp 2027 kostet <span data-fact="stopLoss">20</span> Millionen. Im Einstieg werden heute jedes Jahr <span data-fact="cohort">225</span> von <span data-fact="entry">515</span> Plätzen neu besetzt. Deshalb kann die Einheit 2028 neu entscheiden, wenn sie mehr über KI weiß.</p>
-  <p class="finding">Festpreise ändern die Zahl der Einstellungen gar nicht. Auch ein um 30 Prozent niedrigerer Tagessatz für Einstiegsarbeit tut es nicht. Der Deckungsbeitrag bis 2034 sinkt dann zwar von <span data-fact="marginBase">566</span> auf <span data-fact="marginPrice">355</span> Millionen Euro, die beste Zahl bleibt aber bei <span data-fact="bestPrice">90</span> Prozent. Günstiger verkaufte Einstiegsarbeit deckt nämlich noch ihre laufenden Kosten. Erst bei 35 Prozent Abschlag wären es <span data-fact="cheaper">80</span>.</p>
-  <button type="button" id="resetBeliefs" class="btn">Annahmen zurücksetzen</button>
-</section>
-
-<section class="wrap" id="rueckblick" aria-labelledby="h-rueck">
-  <h2 id="h-rueck">Wie schnell sich die Nachfrage bei Capgemini gedreht hat</h2>
-  <p class="intro">Capgemini veröffentlicht das Wachstum seiner Strategieberatung. Dieses Geschäft entspricht laut Konzern dem Umfang von <a href="#q-wachstum">Capgemini Invent</a>. Die Tabelle rechnet durch, was es eine Einheit mit 1.000 Leuten gekostet hätte, jedes Jahr mit dem Wachstum des Vorjahres zu planen.</p>
-  <div class="scroll"><table class="back" id="back"></table></div>
-  <p class="finding">In <span data-fact="backAbove">fünf</span> von sieben Jahren wäre dieser Irrtum teurer gewesen als der größte Irrtum über 2031. Der kostet im Modell höchstens <span data-fact="endCost">1,7</span> Millionen Euro. Am teuersten war <span data-fact="backYear">2023</span> mit rund <span data-fact="backMost">10</span> Millionen, als das Wachstum von 28 auf 9 Prozent fiel.</p>
-  <p class="note">Die Zahlen gelten weltweit und enthalten Zukäufe, vor allem Altran im Jahr 2020. Zugekaufte Leute muss niemand einstellen, deshalb ist der Irrtum hier eher zu groß gerechnet. Fluktuation, Gehälter und KI stehen in allen Jahren auf den Werten von heute.</p>
-</section>
-
-<section class="wrap" id="rauten" aria-labelledby="h-rauten">
-  <h2 id="h-rauten">Zwei Zukünfte, fast dieselbe Zahl für 2027</h2>
-  <div class="two">
-    <figure>
-      <div id="shapesStay" class="shapes"></div>
-      <figcaption><strong>Die Pyramide bleibt.</strong> KI übernimmt bis 2031 nur 10 Prozent der Einstiegsarbeit. Für 2027 sind <span data-fact="endLow">90</span> Prozent die beste Zahl. Danach braucht die Einheit jedes Jahr mehr Einsteiger.</figcaption>
-    </figure>
-    <figure>
-      <div id="shapesTurn" class="shapes"></div>
-      <figcaption><strong>Die Raute kommt.</strong> KI übernimmt bis 2031 sogar 65 Prozent. Für 2027 sind es <span data-fact="endHigh">80</span> Prozent. Erst danach gehen die Einstellungen stark zurück, auf <span data-fact="turn31">29</span> Prozent im Jahr 2031.</figcaption>
-    </figure>
-  </div>
-  <p class="note">Unter jedem Jahr stehen die Einstellungen in Prozent von heute.</p>
-  <p class="finding"><strong>Die Bedingung dafür.</strong> In beiden Bildern übernimmt KI im Jahr 2027 gleich viel, nämlich 5 Prozent. Käme der Wegfall jedes Jahr gleichmäßig, wären es 2027 schon 2 oder 13 Prozent. Dann lägen die besten Zahlen bei <span data-fact="evenLow">99</span> und <span data-fact="evenHigh">67</span> Prozent, und mit <span data-fact="bestPct">90</span> Prozent würde die Einheit im zweiten Fall <span data-fact="evenLoss">7,3</span> Millionen Euro verlieren. Die Frage nach 2031 kann also warten, die nach 2027 nicht. Deshalb fragt die Seite beide Werte getrennt ab.</p>
-  <p class="finding">Noch teurer wird es, wenn die Zahl für mehrere Jahre feststeht. Schreibt die Einheit <span data-fact="bestPct">90</span> Prozent bis 2029 fest und die Raute kommt doch, kostet das <span data-fact="planLoss">17</span> Millionen Euro. Legt sie nur 2027 fest und richtet sich danach jedes Jahr nach der Arbeit, sind es <span data-fact="endLoss">1,5</span> Millionen.</p>
-</section>
-
 <section class="wrap" id="runde" aria-labelledby="h-runde">
-  <h2 id="h-runde">Wenn die Runde sich nicht einig ist</h2>
-  <p class="intro">Das CEO Office fragt vor der Sitzung alle einzeln nach ihrer Einschätzung. Die Antworten ergeben eine gemeinsame Zahl und eine Reihenfolge der Themen. Wie weit Erwartungen auseinanderliegen können, hat die Firma Trefis im eigenen Team festgehalten. An den Unterschieden hingen dort Entscheidungen über Preise und Personal. <a href="#q-mit">MIT Sloan Management Review</a>.</p>
+  <h2 id="h-runde">Vor der Sitzung einzeln fragen</h2>
   <div class="intake">
     <div>
       <h3>1. Fragebogen verschicken</h3>
@@ -115,25 +66,28 @@
   <div class="round-grid">
     <div>
       <div id="agendaBox">
-        <h3 id="h-agenda">Worüber die Runde reden muss</h3>
-        <ol class="agenda" id="agenda"></ol>
-        <p class="note">Je Frage wandern nur die Antworten auf diese Frage, alle anderen stehen auf dem mittleren Wert der Runde. Der Balken zeigt, was ein Irrtum höchstens kostet.</p>
+        <h3 id="h-agenda">3. Mit dem teuersten Punkt anfangen</h3>
+        <p id="agendaText"></p>
+        <div class="duel" id="agenda"></div>
+        <p class="note">Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert. Wer von einer einzelnen Antwort ausgeht, kann eine andere Reihenfolge bekommen.</p>
       </div>
-      <h3 id="mapX">Beste Zahl je nach Wachstum und KI im Jahr 2027</h3>
-      <table class="map" id="map" aria-describedby="mapNote"></table>
-      <p class="note" id="mapNote">Oben steht das Wachstum der Projektarbeit pro Jahr, links der Anteil der Einstiegsarbeit, den KI schon 2027 übernimmt. In den Feldern stehen die Einstellungen in Prozent von heute. Die Buchstaben zeigen, welchem Feld eine Antwort am nächsten liegt. Ein Klick setzt oder entfernt eine Antwort.</p>
+      <details>
+        <summary>Karte mit der besten Zahl je nach Nachfrage und KI im Jahr 2027</summary>
+        <div class="scroll"><table class="map" id="map" aria-describedby="mapNote"></table></div>
+        <p class="note" id="mapNote">Oben steht das Wachstum der Projektarbeit, links der Anteil der Einstiegsarbeit, den KI 2027 übernimmt. Buchstaben zeigen, wo die Antworten liegen. Ein Klick setzt oder entfernt eine Antwort.</p>
+      </details>
     </div>
     <div class="voices">
       <h3>Gemeinsame Zahl</h3>
       <p class="big ink"><output id="commonOut"></output></p>
       <p id="commonText"></p>
+      <p class="field"><label for="signed">Für 2027 schon unterschrieben, in Prozent der heutigen Einstellungen</label> <span class="unit"><input type="number" id="signed" min="0" max="150" step="1" value="0" inputmode="numeric"> %</span></p>
       <ul id="voiceList"></ul>
       <button type="button" id="useCommon" class="btn">In die Vorlage übernehmen</button>
       <button type="button" id="clearVoices" class="btn">Alle entfernen</button>
-      <p class="note" id="exampleNote">Diese drei Antworten sind erfunden. In der Vorlage erscheinen sie erst, wenn ihr die gemeinsame Zahl übernehmt.</p>
+      <p class="note" id="exampleNote">Diese drei Antworten sind erfunden. In der Vorlage erscheinen sie erst, wenn ihr die Zahl übernehmt.</p>
     </div>
   </div>
-  <p class="finding"><strong>Warum nicht einfach der Durchschnitt?</strong> Ich habe <span data-fact="rounds">120</span> zufällige Runden mit je vier Antworten durchgerechnet. Mit der gemeinsamen Zahl verliert die Einheit im ungünstigsten Fall im Schnitt <span data-fact="ruleCommon">3,6</span> Millionen Euro. Mit dem Durchschnitt der Antworten sind es <span data-fact="ruleOpinions">5,2</span>, mit dem Durchschnitt der einzelnen Zahlen <span data-fact="ruleNumbers">4,9</span>. Schlechter kann die gemeinsame Zahl bei diesem Vergleich nicht sein, denn sie wird genau dafür gesucht. Die Rechnung zeigt nur, wie groß der Abstand ist.</p>
 </section>
 
 <section class="wrap" id="vorlage" aria-labelledby="h-vorlage">
@@ -146,45 +100,100 @@
       <a class="btn" href="downloads/raute-oder-pyramide.xlsx" download>Excel mit Formeln</a>
     </div>
   </div>
-  <p class="intro">Der Text folgt den Reglern und Antworten oben. Als PowerPoint sind es zwei Folien, bei denen sich Text und Diagramm bearbeiten lassen.</p>
+  <div class="adjust">
+    <div>
+      <label for="hire">Vorschlag, gemessen an den Einstellungen heute</label>
+      <output id="hireOut" for="hire"></output>
+      <input type="range" id="hire" min="0" max="150" step="1" value="82">
+      <p class="note" id="hireNote" aria-live="polite"></p>
+      <button type="button" id="useBest" class="btn">Beste Zahl übernehmen</button>
+    </div>
+    <p class="field"><label for="size">Beraterinnen und Berater in der Einheit</label> <input type="number" id="size" min="20" max="50000" step="1" value="1000" inputmode="numeric"></p>
+  </div>
   <article class="memo" id="memo" aria-live="off"></article>
 </section>
 
-<section class="wrap" id="zahlen" aria-labelledby="h-zahlen">
-  <h2 id="h-zahlen">Mit eigenen Zahlen rechnen</h2>
-  <p class="intro">Die Werte je Stufe lassen sich überschreiben. Sie bleiben in diesem Browserfenster und werden nirgends gespeichert oder verschickt. Auch der kopierte Link enthält sie nicht.</p>
-  <div class="scroll"><table class="own" id="own"></table></div>
-  <p class="own-extra"><label for="startGrowth">So stark ist die Einheit bisher pro Jahr gewachsen</label> <span class="unit"><input type="number" id="startGrowth" min="-5" max="20" step="1" value="5" inputmode="decimal"> %</span></p>
-  <button type="button" id="resetOwn" class="btn">Werte zurücksetzen</button>
-  <details>
-    <summary>Zahlen je Jahr</summary>
+<section class="wrap" id="annahmen" aria-labelledby="h-ann">
+  <h2 id="h-ann">Mit euren Annahmen rechnen</h2>
+  <p class="intro">Der Balken zeigt, wie weit die beste Zahl wandert, wenn sich nur diese Annahme ändert. Die Vorlage rechnet mit.</p>
+  <div class="beliefs" id="beliefs"></div>
+  <div class="axis" aria-hidden="true"><span>0 %</span><span>50 %</span><span>100 %, heute</span></div>
+  <p class="finding">Am teuersten wäre es, eine eigene Entscheidung zu vergessen. Gehen 10 Prozent der Einstiegsarbeit zusätzlich an Near- und Offshore-Teams, sinkt die beste Zahl von <span data-fact="bestPct">82</span> auf <span data-fact="offshore">59</span> Prozent. Wer das nicht einrechnet, verliert bis zu <span data-fact="offshoreLoss">5,3</span> Millionen Euro.</p>
+  <button type="button" id="resetBeliefs" class="btn">Annahmen zurücksetzen</button>
+  <details id="ownBox">
+    <summary>Eigene Werte je Stufe eintragen</summary>
+    <p class="note">Die Werte bleiben in diesem Browserfenster. Auch der kopierte Link enthält sie nicht.</p>
+    <div class="scroll"><table class="own" id="own"></table></div>
+    <p class="field"><label for="startGrowth">So stark ist die Einheit bisher pro Jahr gewachsen</label> <span class="unit"><input type="number" id="startGrowth" min="-5" max="20" step="1" value="5" inputmode="decimal"> %</span></p>
+    <button type="button" id="resetOwn" class="btn">Werte zurücksetzen</button>
+  </details>
+  <details id="yearsBox">
+    <summary>Die Einheit Jahr für Jahr ansehen</summary>
+    <div class="stage panel">
+      <h3>So sieht sie <output id="yearOut">2027</output> aus</h3>
+      <p class="shape-line" id="shapeLine" aria-live="polite"></p>
+      <div id="dots"></div>
+      <div class="years">
+        <button type="button" id="play" class="btn-stage">Jahre abspielen</button>
+        <label for="year" class="vh">Jahr</label>
+        <input type="range" id="year" min="2027" max="2034" step="1" value="2027">
+      </div>
+      <p class="legend"><span><span class="key key-new"></span>Jahrgang 2027</span> <span><span class="key key-old"></span>alle anderen</span> <span id="dotNote"></span></p>
+    </div>
     <div class="scroll"><table class="years-table" id="yearsTable"></table></div>
   </details>
 </section>
 
+<section class="wrap" id="rauten" aria-labelledby="h-rauten">
+  <h2 id="h-rauten">Zwei Zukünfte, eine Zahl für 2027</h2>
+  <div class="two">
+    <figure>
+      <div id="shapesStay" class="shapes"></div>
+      <figcaption><strong>Die Pyramide bleibt.</strong> KI übernimmt bis 2031 nur 10 Prozent der Einstiegsarbeit. Die beste Zahl für 2027 ist <span data-fact="endLow">82</span> Prozent.</figcaption>
+    </figure>
+    <figure>
+      <div id="shapesTurn" class="shapes"></div>
+      <figcaption><strong>Die Raute kommt.</strong> KI übernimmt bis 2031 sogar 65 Prozent. Die beste Zahl für 2027 ist auch <span data-fact="endHigh">82</span> Prozent. Erst danach fallen die Einstellungen, auf <span data-fact="turn31">19</span> Prozent im Jahr 2031.</figcaption>
+    </figure>
+  </div>
+  <p class="note">Unter jedem Jahr stehen die Einstellungen in Prozent von heute.</p>
+  <p class="finding">Das gilt nur, wenn sich alle über 2027 einig sind. Hier sind es in beiden Bildern 5 Prozent KI. Wer an die Raute glaubt, erwartet aber oft auch 2027 schon mehr. Bei 2 und 13 Prozent im Jahr 2027 lägen die besten Zahlen bei <span data-fact="evenLow">90</span> und <span data-fact="evenHigh">59</span> Prozent. Deshalb fragt der Fragebogen beide Jahre getrennt ab.</p>
+</section>
+
 <section class="wrap text" id="grenzen" aria-labelledby="h-grenzen">
-  <h2 id="h-grenzen">Was das Modell weglässt</h2>
-  <p>Die <span data-fact="bestPct">90</span> Prozent sind ein Rechenbeispiel. Interne Zahlen von Capgemini Invent kenne ich nicht, und 5 Prozent Wachstum sind meine Annahme. Der deutsche Beratungsmarkt wuchs 2025 nur um 0,5 Prozent. Damit wären es <span data-fact="bestFlat">71</span> Prozent.</p>
-  <p>Mit den höheren Gehältern der ganzen Branche oder mit Tagessätzen, die ein Fünftel höher oder niedriger liegen, bleibt es bei <span data-fact="payRate">90</span> Prozent. Noch belastbarer ist, welche Annahmen zählen. Das habe ich mit zehn anderen Grundeinstellungen geprüft, etwa kürzeren Beförderungszeiten, höheren Tagessätzen und mehr Fluktuation. In allen zehn verschiebt die Sicht auf 2031 die Zahl um höchstens <span data-fact="robustEnd">13</span> Prozentpunkte, Nachfrage und Fluktuation jeweils um mindestens <span data-fact="robustNow">17</span>. KI im Jahr 2027 zählt in neun davon. Lassen sich kaum Erfahrene von außen einstellen, ändert sie fast nichts.</p>
-  <p>Alle zehn rechnen mit 5 Prozent Wachstum und 5 Prozent KI im Jahr 2027. Fällt 2027 noch gar keine Einstiegsarbeit weg, verschiebt die Sicht auf 2031 die Zahl um <span data-fact="zeroSwing">25</span> Punkte, von <span data-fact="zeroLow">105</span> auf <span data-fact="zeroHigh">80</span>. Auch der Preis zählt mehr, wenn die Nachfrage schwächer wächst. Wächst die Arbeit nur um 3 Prozent und sinkt der Tagessatz für den Einstieg um 35 Prozent, sind es <span data-fact="weakCheap">41</span> statt <span data-fact="weak">82</span> Prozent.</p>
+  <h2 id="h-grenzen">Wann die Aussage nicht stimmt</h2>
   <ul>
-    <li>KI übernimmt im Modell von 2027 bis 2031 jedes Jahr gleich viel mehr. Fallen dagegen schon 2028 mehr als <span data-fact="jump">67</span> Prozent der Einstiegsarbeit weg, zählt der Blick auf 2031 doch schon für 2027.</li>
-    <li>Die Einheit findet 2028 so viele Absolventen, wie sie braucht. Nach einem Einstellungsstopp 2027 wären das <span data-fact="stopCatchup">363</span>, heute sind es <span data-fact="cohort">225</span>.</li>
-    <li>Alle steigen nach fester Zeit auf, vom Einstieg zum Senior Consultant nach drei Jahren. Eine Beförderungsbremse gibt es nicht. Mit fünf Jahren bleibt die beste Zahl fast gleich (<span data-fact="stay5">88</span> Prozent), aber auch bei 65 Prozent KI entsteht bis 2034 keine Raute. Die Jahre lassen sich oben bei den eigenen Zahlen ändern, in der Excel-Datei sind sie fest.</li>
-    <li>Zusagen für 2028 dürften zum Teil schon 2027 fallen. So früh muss die Runde die Frage nach der Raute wieder aufnehmen.</li>
-    <li>Bleibt Arbeit liegen, fehlt nur ihr Deckungsbeitrag. Dass ein verärgerter Kunde ganz geht, ist nicht eingerechnet.</li>
-    <li>Near- und Offshore-Teams, freie Beraterinnen und Berater, Teilzeit und Kosten für KI-Werkzeuge fehlen. Beträge sind nicht abgezinst.</li>
-    <li>Das Modell nimmt an, dass Einsteiger mit weniger Routinearbeit genauso gut Manager werden. Das ist offen.</li>
+    <li><strong>Bei 5 bis 8 Prozent Wachstum</strong> verschiebt der Blick auf 2031 die Zahl doch, je nach KI im Jahr 2027 um bis zu <span data-fact="endMost">25</span> Punkte. Ein Irrtum kostet dann bis zu <span data-fact="endMostCost">4,8</span> Millionen Euro. Bei 4 Prozent passiert das erst ab <span data-fact="endFrom4">9</span> Prozent KI im Jahr 2027.</li>
+    <li><strong>Wenn 2028 zu spät ist.</strong> Fallen schon 2028 mehr als <span data-fact="jump">40</span> Prozent der Einstiegsarbeit weg oder sind dann kaum Absolventen zu finden, zählt die Raute schon für 2027.</li>
+    <li><strong>Die beste Zahl kann springen.</strong> Bei 10 Prozent KI im Jahr 2027 und 65 bis 2031 sind es mit 3 Prozent Wachstum <span data-fact="jumpA">67</span> Prozent und mit 4 Prozent <span data-fact="jumpB">49</span>. Beide Lösungen trennen dort nur <span data-fact="jumpCost">1,8</span> Millionen Euro. Deshalb steht neben jeder Zahl, was fast gleich gut ist. Gemeint sind höchstens 2.000 Euro Unterschied je Person bis 2034.</li>
+    <li><strong>Die Beträge sind klein im Vergleich zum Ganzen.</strong> Der Deckungsbeitrag bis 2034 liegt im Modell bei <span data-fact="marginBase">506</span> Millionen Euro. Selbst ein Einstellungsstopp 2027 kostet davon <span data-fact="stopShare">2,9</span> Prozent.</li>
+    <li><strong>Interne Zahlen kenne ich nicht.</strong> Mit den 0,5 Prozent, um die der deutsche Beratungsmarkt 2025 wuchs, wären es <span data-fact="bestFlat">71</span> statt <span data-fact="bestPct">82</span> Prozent, mit 5 Prozent <span data-fact="best5">90</span>.</li>
   </ul>
+  <p>Stabiler als die Zahl ist die Reihenfolge. Ich habe zehn andere Grundeinstellungen gerechnet, etwa schnellere Beförderung, höhere Tagessätze oder einen fast leeren Markt für Erfahrene. Der Blick auf 2031 verschiebt die Zahl in keiner davon. Nachfrage, Fluktuation und KI im Jahr 2027 verschieben sie immer um mindestens <span data-fact="robustNow">20</span> Punkte.</p>
+  <details>
+    <summary>Was das Modell sonst noch weglässt</summary>
+    <ul>
+      <li>Nach einem Einstellungsstopp 2027 bräuchte die Einheit 2028 genau <span data-fact="stopCatchup">324</span> Absolventen, heute sind es <span data-fact="cohort">225</span>. Das Modell nimmt an, dass sie so viele findet.</li>
+      <li>Fällt der Tagessatz für Einstiegsarbeit um 30 Prozent, ändert sich die Zahl kaum. Bei 35 Prozent sinkt sie auf <span data-fact="cheaper">41</span> Prozent, weil sich Einstiegsarbeit dann kaum noch rechnet.</li>
+      <li>Alle steigen nach fester Zeit auf. Mit fünf statt drei Jahren im Einstieg wären es <span data-fact="stay5">80</span> Prozent.</li>
+      <li>Mit höheren Gehältern oder Tagessätzen, die ein Fünftel höher oder niedriger liegen, bleiben es <span data-fact="payLow">81</span> bis <span data-fact="payHigh">82</span> Prozent.</li>
+      <li>Bleibt Arbeit liegen, fehlt nur ihr Deckungsbeitrag. Dass ein Kunde ganz geht, ist nicht eingerechnet.</li>
+      <li>Freie Beraterinnen und Berater, Teilzeit und Kosten für KI-Werkzeuge fehlen. Beträge sind nicht abgezinst.</li>
+      <li>Ob Einsteiger mit weniger Routinearbeit genauso gut Manager werden, ist offen. Das Modell nimmt es an.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Wie schnell sich die Nachfrage bei Capgemini schon gedreht hat</summary>
+    <p>Capgemini veröffentlicht das <a href="#q-wachstum">Wachstum seiner Strategieberatung</a>. Die Tabelle zeigt, was es gekostet hätte, jedes Jahr mit dem Wachstum des Vorjahres zu planen. In <span data-fact="backAbove">fünf</span> von sieben Jahren waren es mehr als 2 Millionen Euro, <span data-fact="backYear">2023</span> sogar rund <span data-fact="backMost">10</span>.</p>
+    <div class="scroll"><table class="back" id="back"></table></div>
+    <p class="note">Die Werte gelten weltweit und mit Zukäufen, vor allem Altran im Jahr 2020. Zugekaufte Leute muss niemand einstellen, das kann den Irrtum zu groß erscheinen lassen. 2020 ist er eher zu klein, denn ohne Altran schrumpfte das Geschäft.</p>
+  </details>
   <h3>Was ich korrigiert habe</h3>
-  <p>Meine erste Fassung kam zu einem anderen Ergebnis. Sie legte die Zahl gleich für drei Jahre fest und stellte ab 2030 Einsteiger für Arbeit ein, die überzählige Senior Consultants schon machten. Darin verschob die Sicht auf 2031 die Zahl um 39 Prozentpunkte, von 93 auf 54. Heute sind es <span data-fact="endSwing">10</span>. Gefunden hat den Fehler eine zweite Claude-Sitzung, die nur das Ergebnis kannte und es widerlegen sollte.</p>
+  <p>Meine erste Fassung sagte das Gegenteil. Sie legte die Zahl für drei Jahre fest und übersah überzählige Senior Consultants. Dadurch hing alles an der Raute. Gefunden hat das eine zweite Claude-Sitzung, die mein Ergebnis widerlegen sollte.</p>
   <h3>Noch nicht geprüft</h3>
-  <p>Niemand aus einer Beratung hat das Modell bisher benutzt. Als Erstes würde ich drei Dinge klären. Passen Stufen und Verweildauern zur Einheit? Will ein Gremium seine Annahmen vorher überhaupt einzeln abgeben? Und gibt es Projektdaten, aus denen man den KI-Anteil messen kann?</p>
-  <p>Der erste Test wäre klein. Vier Personen füllen den Fragebogen aus, bevor das Thema auf die Tagesordnung kommt. Er hat sich gelohnt, wenn alle in fünf Minuten fertig sind und die Runde mit dem teuersten Streitpunkt beginnt statt mit der Raute. Antworten alle vier fast gleich, braucht es das Werkzeug nicht. Mitte 2027 lässt sich dann prüfen, wessen Werte für Nachfrage und Kündigungen näher lagen.</p>
-  <h3>Daumenregeln zum Vergleich</h3>
-  <p>Wer 2027 einfach so viele einstellt wie heute, liegt im Modell im Schnitt <span data-fact="ruleSame">4,9</span> Millionen Euro unter der besten Zahl. Wer Wachstum minus KI rechnet, liegt <span data-fact="ruleGrowAi">4,4</span> Millionen darunter. Dafür habe ich <span data-fact="ruleCases">240</span> Kombinationen der vier ersten Annahmen gerechnet. Ob eine Daumenregel in der Praxis genauso danebenliegt, zeigt das nicht, denn gemessen wird im Modell selbst.</p>
+  <p>Niemand aus einer Beratung hat das bisher benutzt. Der erste Test wäre klein. Vier Personen füllen den Fragebogen aus, bevor das Thema auf die Tagesordnung kommt. Er hat sich gelohnt, wenn die Runde danach mit dem teuersten Punkt beginnt statt mit der Raute. Antworten alle fast gleich, braucht es das Werkzeug nicht.</p>
   <h3>Was es schon gibt</h3>
-  <p>Dass ein KI-Schub aus der Pyramide erst eine Raute machen und dann zurückschwingen kann, zeigt ein Forschungspapier zur NBER-Konferenz vom April 2026 theoretisch. Lernen Einsteiger durch KI vor allem schneller, kann die Raute dort auch bleiben. <a href="#q-nber">Quelle</a>. Es gibt Excel-Vorlagen für die Beratungspyramide, Formeln für die spätere Managerlücke und Planungssoftware wie Orgvue, mit der Capgemini selbst arbeitet. Auch die Methoden sind bekannt. Einschätzungen einzeln abzufragen gehört zur Delphi-Methode, und den größten Verlust möglichst klein zu halten heißt in der Entscheidungslehre Minimax Regret. Gefunden habe ich aber kein Werkzeug, das beides für diese eine Entscheidung verbindet, aus den Antworten die Streitpunkte nach Kosten ordnet und daraus die Sitzungsvorlage macht.</p>
+  <p>Leute einzeln zu fragen gehört zur Delphi-Methode. Den größten möglichen Verlust klein zu halten heißt in der Entscheidungslehre Minimax Regret. Es gibt Excel-Vorlagen für die Beratungspyramide, Planungssoftware wie Orgvue und ein <a href="#q-nber">Forschungspapier</a>, nach dem die Raute auch wieder verschwinden kann. Ein Werkzeug, das für diese Entscheidung aus einzelnen Antworten die Kosten jedes Streitpunkts berechnet, habe ich nicht gefunden.</p>
 </section>
 
 <section class="wrap" id="quellen" aria-labelledby="h-quellen">
@@ -195,7 +204,7 @@
 
 <footer class="wrap">
   <p>Unabhängige Arbeitsprobe von Julius Petersen, Masterstudent an der Nova SBE in Lissabon. <a href="https://www.linkedin.com/in/julius-petersen-is">LinkedIn</a>. Kein Produkt von Capgemini und nicht mit Capgemini abgestimmt.</p>
-  <p>Recherche, Modell, Code und Tests sind mit Claude Code entstanden. Abruf der Quellen am 30. Dezember 2026.</p>
+  <p>Recherche, Modell, Code und Tests sind mit Claude Code entstanden. Abruf der Quellen am 30. und 31. Dezember 2026.</p>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

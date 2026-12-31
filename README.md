@@ -2,14 +2,16 @@
 
 Wie viele Absolventen soll eine Strategieberatung 2027 einstellen, wenn niemand weiß, wie viel Einstiegsarbeit KI bis 2031 übernimmt?
 
-Eine Seite für das Executive Committee einer Beratung und das CEO Office, das die Sitzung vorbereitet. Sie rechnet die Frage für 1.000 Beraterinnen und Berater durch und zeigt, welche Annahmen die Zahl bewegen. Ein Fragebogen holt vorab die Einschätzungen der Runde ein. Daraus entstehen eine gemeinsame Zahl, eine Reihenfolge der Streitpunkte und die Vorlage als Text und PowerPoint. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
+Der größte Streit ist nicht der teuerste. Diese Seite hilft einem CEO Office, das vor der Sitzung zu merken. Ein Fragebogen holt die Einschätzungen der Runde einzeln ein. Das Modell berechnet, was ein Irrtum bei jeder Frage kostet, und nennt eine gemeinsame Zahl. Daraus entstehen die Vorlage und zwei PowerPoint-Folien. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
+
+Zur Seite: https://raute-oder-pyramide.bot-pulse.workers.dev
 
 ## Was herauskommt
 
-- Im Standardfall sind 90 Prozent der heutigen Einstellungen die beste Zahl für 2027. Zwischen 82 und 94 Prozent macht es höchstens eine Million Euro bis 2034 aus.
-- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, verschiebt diese Zahl um 10 Prozentpunkte. Das gilt, solange für 2027 selbst alle denselben KI-Wert erwarten. Die Frage nach der Raute kann dann warten.
-- Nachfrage, Fluktuation und KI im Jahr 2027 verschieben sie um 25 bis 35 Punkte. Was Nachfrage und Fluktuation ab 2028 machen, ändert sie nicht.
-- Das Wachstum der Strategieberatung bei Capgemini schwankte seit 2020 zwischen 2,4 und 28,2 Prozent. Hätte eine Einheit jedes Jahr mit dem Vorjahr geplant, wäre das in fünf von sieben Jahren teurer gewesen als der größte Irrtum über 2031.
+- Mit 3 Prozent Wachstum sind 82 Prozent der heutigen Einstellungen die beste Zahl für 2027. Fast gleich gut sind 65 bis 90 Prozent. Gerechnet ist das für 1.000 Beraterinnen und Berater.
+- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, ändert diese Zahl nicht. Bei 5 bis 8 Prozent Wachstum stimmt das nicht mehr, dort sind es bis zu 25 Punkte.
+- Nachfrage, Fluktuation und KI im Jahr 2027 verschieben die Zahl um 29 bis 35 Punkte. Ein Irrtum kostet je 3,3 bis 4,1 Millionen Euro bis 2034.
+- Die Beträge sind klein gegenüber dem gesamten Deckungsbeitrag von rund 506 Millionen Euro.
 
 Gehälter, Fluktuation und Wachstum stammen aus öffentlichen Angaben zu Capgemini, vieles andere ist angenommen. Welche Zahl was ist, steht auf der Seite in der Quellentabelle.
 
@@ -25,7 +27,6 @@ Gehälter, Fluktuation und Wachstum stammen aus öffentlichen Angaben zu Capgemi
 | `public/sources.js` | jede Annahme mit Quelle oder dem Hinweis, dass sie geschätzt ist |
 | `public/downloads/raute-oder-pyramide.xlsx` | dieselbe Rechnung mit 3.071 lebenden Formeln |
 | `scripts/facts.mjs` | rechnet jede Zahl aus dem Fließtext nach, `fill_facts.mjs` trägt sie ein |
-| `scripts/rules.mjs` | Vergleich mit Daumenregeln und Durchschnitten |
 | `docs/PRODUKTNOTIZEN.md` | Entscheidungen, Fehler, Grenzen, offene Fragen |
 
 ## Starten und testen
