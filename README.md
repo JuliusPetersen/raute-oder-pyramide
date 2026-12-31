@@ -4,7 +4,7 @@ Wie viele Absolventen soll eine Strategieberatung 2027 einstellen, wenn niemand 
 
 2031 kommt in der Rechnung für 2027 nicht vor. Diese Seite hilft einem CEO Office, das vor der Sitzung zu zeigen. Ein Fragebogen holt die Einschätzungen der Runde einzeln ein. Das Modell berechnet, was ein Irrtum bei jeder Frage kostet, und nennt eine gemeinsame Zahl. Daraus entstehen die Vorlage und zwei PowerPoint-Folien für den Beschluss. Unabhängige Arbeitsprobe von Julius Petersen, nicht mit Capgemini abgestimmt.
 
-Zur Seite: https://raute-oder-pyramide.pages.dev
+Zur Seite: https://raute-oder-pyramide.bot-pulse.workers.dev
 
 ## Was herauskommt
 
