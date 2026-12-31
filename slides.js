@@ -55,8 +55,8 @@ export async function buildDeck(d) {
     const last = d.side.sum.length - 1, plain = rule(false).map(() => ({ type: "none" }));
     one.addTable(d.side.sum.map(([t, n], i) => [cell(t, { fontSize: 14, bold: i === last, border: i === last ? rule(true) : plain }), cell(n, { fontSize: i === last ? 18 : 14, bold: i === last, align: "right", border: i === last ? rule(true) : plain })]), { x: 7.7, y: 1.98, w: 5, colW: [3.8, 1.2], rowH: [0.3, 0.3, 0.3, 0.42] });
     if (d.side.text) one.addText(d.side.text, { ...say, x: 7.7, y: 3.34, w: 5, h: 0.3, fontSize: 12, color: INK2, fit: "shrink" });
-  } else one.addText(d.side.text, { ...say, x: 7.7, y: 1.98, w: 5, h: 2.4, fontSize: 14, fit: "shrink" });
-  if (d.scenes) table(one, d.scenes, { x: 7.7, y: d.side.text ? 3.68 : 3.58, w: 5, colW: [3.0, 0.85, 1.15] }, { size: 12, right: [1, 2], height: 0.3 });
+  } else one.addText(d.side.text, { ...say, x: 7.7, y: 1.98, w: 5, h: 1.3, fontSize: 13, fit: "shrink" });
+  if (d.scenes) table(one, d.scenes, { x: 7.7, y: d.side.sum ? (d.side.text ? 3.68 : 3.58) : 3.36, w: 5, colW: [3.0, 0.85, 1.15] }, { size: 12, right: [1, 2], height: 0.3 });
   one.addShape(x.ShapeType.rect, { x: 0.6, y: 5.0, w: 12.1, h: 1.8, fill: { color: WASH }, line: { color: WASH, width: 0 } });
   one.addText("Beschluss", { ...say, x: 0.85, y: 5.1, w: 11.6, h: 0.3, fontSize: 14, bold: true });
   d.decide.forEach((text, i) => [[`${i + 1}.`, 0.85, 0.3], [text, 1.2, 11.3]].forEach(([t, at, w]) => one.addText(t, { ...say, x: at, y: 5.43 + i * 0.33, w, h: 0.31, fontSize: 14 })));

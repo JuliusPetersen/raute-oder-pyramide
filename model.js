@@ -195,9 +195,12 @@ export function spread(p, { key, low, high }) {
 // Spannen für die Balken, in Prozent.
 export const SPANS = { growth: [0, 10], leave: [80, 115], ai27: [0, 10], ai31: [10, 65], offshore: [0, 10], hireable: [30, 100], juniorPrice: [70, 100], fixedPrice: [35, 90], firstYear: [50, 100] };
 
+// Was kostet es, sich über KI bis 2031 zu irren? Was 2027 wegfällt, ist 2031 immer noch weg.
+export const laterCost = (p) => spread(p, { key: "ai31", low: Math.max(SPANS.ai31[0], p.ai27 * 100), high: SPANS.ai31[1] }).cost;
+
 // Bei welchem Wachstum oder welcher Fluktuation zählt der Blick auf 2031 doch? Erst grob nach oben suchen, dann beide Grenzen auf ein Zehntel (Wachstum) und ein Prozent (Fluktuation) genau.
 export function whenLaterMatters(p) {
-  const far = (o) => spread({ ...p, ...o }, { key: "ai31", low: Math.max(SPANS.ai31[0], p.ai27 * 100), high: SPANS.ai31[1] }).cost > closeTo(p);
+  const far = (o) => laterCost({ ...p, ...o }) > closeTo(p);
   const band = (key, coarse, fine, steps, unit) => {
     const at = (i) => Math.round((p[key] + i * fine) * unit) / unit, hit = (i) => far({ [key]: at(i) }), jump = Math.round(coarse / fine);
     let i = 0; while (i <= steps && !hit(i)) i += jump;
