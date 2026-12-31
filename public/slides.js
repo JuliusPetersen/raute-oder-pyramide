@@ -56,7 +56,7 @@ export async function buildDeck(d) {
   } else one.addText(d.side.text, { ...say, x: 8.5, y: 1.95, w: 4.2, h: 2.6, fontSize: 14, fit: "shrink" });
   one.addShape(x.ShapeType.rect, { x: 0.6, y: 4.85, w: 12.1, h: 1.8, fill: { color: WASH }, line: { color: WASH, width: 0 } });
   one.addText("Beschluss", { ...say, x: 0.85, y: 5.02, w: 11.6, h: 0.35, fontSize: 15, bold: true });
-  one.addTable(d.decide.map((text, i) => [`${i + 1}.`, text].map((t) => cell(t, { fontSize: 15, border: rule(false).map(() => ({ type: "none" })), margin: [0.02, 0, 0.02, 0] }))), { x: 0.85, y: 5.4, w: 11.6, colW: [0.35, 11.25], rowH: 0.34 });
+  d.decide.forEach((text, i) => [[`${i + 1}.`, 0.85, 0.3], [text, 1.2, 11.2]].forEach(([t, at, w]) => one.addText(t, { ...say, x: at, y: 5.42 + i * 0.36, w, h: 0.34, fontSize: 15 })));
 
   const two = frame(d.table.title, d.table.notes);
   two.addText(d.barTitle, { ...say, x: 0.6, y: 1.5, w: 6, h: 0.55, fontSize: 13, bold: true });
