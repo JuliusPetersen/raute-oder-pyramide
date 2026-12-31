@@ -46,7 +46,9 @@ main > section { padding: 72px 0 0; }
 .cases th, .cases td { padding: 9px 8px; text-align: right; border-top: 1px solid var(--stage-2); vertical-align: middle; }
 .cases th:first-child { text-align: left; padding-left: 0; } .cases thead th { border-top: 0; vertical-align: bottom; } .cases th { font-weight: 400; }
 .cases th b { font-weight: 650; } .cases thead b, .cases thead span { display: block; } .cases th span { font-size: .88rem; color: var(--stage-ink-2); } .cases tbody th b, .cases tbody th span { display: block; }
-.cases td { font-size: 1.5rem; font-weight: 700; width: 24%; } .cases .base td, .cases .base b { color: var(--decision); }
+.cases thead th { font-size: .88rem; color: var(--stage-ink-2); } .cases thead tr:first-child th { color: var(--stage-ink); font-weight: 650; } .cases thead .start[colspan] { text-align: center; } .cases thead tr + tr th { text-align: right; }
+.cases td { font-size: 1.35rem; font-weight: 700; width: 15%; } .cases .start { padding-left: 18px; } .cases .base td, .cases .base b { color: var(--decision); }
+.cases td span { display: inline-block; padding: 1px 7px; margin-right: -7px; border: 2px solid transparent; border-radius: 4px; } .cases .apart span, .apart-note .apart { border: 2px solid var(--decision); border-radius: 4px; } .apart-note .apart { padding: 0 6px; color: var(--stage-ink); }
 .stage h2 { margin-bottom: 4px; }
 .shape-line { margin: 0 0 10px; color: var(--stage-ink-2); min-height: 1.6em; }
 #dots { width: 100%; min-height: 400px; }
@@ -222,7 +224,7 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
   .top { padding: 34px 0 30px; }
   #dots { min-height: 330px; }
   .sum { grid-template-columns: 1fr; gap: 0; } .sum > div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; } .sum dt { margin: 0; } .sum dd { font-size: 2.3rem; } .sum .open { border-top: 2px solid var(--stage-ink-2); margin-top: 6px; padding-top: 12px; }
-  .cases th, .cases td { padding: 9px 4px; } .cases td { font-size: 1.25rem; } .cases th span { font-size: .8rem; }
+  .cases th, .cases td { padding: 9px 2px; } .cases td { font-size: 1.05rem; } .cases .start { padding-left: 6px; } .cases td span { padding: 1px 4px; margin-right: -4px; } .cases thead th { font-size: .76rem; hyphens: auto; } .cases th span { font-size: .8rem; }
   .map button { height: 44px; font-size: .86rem; border-radius: 3px; }
   .map th { font-size: .76rem; }
   .map thead th:first-child, .map tbody th { width: 15%; }

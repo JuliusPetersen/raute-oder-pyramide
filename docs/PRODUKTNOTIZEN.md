@@ -36,6 +36,7 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - Ich hatte nur mit der heutigen Fluktuation geprüft, wann 2031 doch zählt. Mit höherer Fluktuation passiert es früher. Jetzt sind 2.200 Kombinationen gerechnet, und die Grenze steht auf der Seite.
 - Die letzte Prüfung fand, dass das Modell den Start der Neuen stillschweigend auf Januar legte, und dass Folie eins eine Zahl beschloss, deren Annahmen Folie zwei erst prüfen wollte. Jetzt gibt es dafür einen Regler, und Folie eins beschließt eine Planzahl mit Spanne und einem Termin für die endgültige Entscheidung.
 - Auf Folie eins stand kurz, dass 2031 ab 5 Prozent Wachstum zählt. Gesucht hatte ich nur in ganzen Prozentschritten und dabei die teuerste Stelle bei 4,5 Prozent übersprungen. Jetzt sucht das Modell auf ein Zehntel genau, und ein Test rechnet die Grenzen getrennt nach.
+- Eine weitere Prüfung am 31. Dezember 2026 fand den größten Fehler. Die 2.200 Kombinationen galten nur für Start im Januar, und auf der Seite stand, dass 2031 auch bei Start zur Jahresmitte fast nichts ändert. Das stimmt nur bis etwa 3,5 Prozent Wachstum. Jetzt sind beide Starttermine gerechnet, die Grenze steht in der Überschrift, und die Tabelle zeigt beide nebeneinander.
 - Die Jahre je Stufe waren fest, obwohl genau sie die erste offene Frage sind. Jetzt lassen sie sich auf der Seite ändern.
 
 ## Bekannte Schwächen
@@ -43,7 +44,7 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - Fallen schon 2028 mehr als 40 Prozent der Einstiegsarbeit weg, zählt der Blick auf 2031 doch schon für 2027.
 - Erwarten die beiden Lager schon für 2027 verschieden viel KI, können die besten Zahlen weit auseinanderliegen. Bei 2 und 13 Prozent sind es 90 und 59 Prozent statt zweimal 82.
 - Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch. Das passiert bei 4,3 bis 5,2 Prozent Wachstum oder bei 3 Prozent, wenn die Fluktuation auf 107 bis 110 Prozent steigt. Dort gibt es zwei fast gleich gute Zahlen. Bei 4,5 Prozent Wachstum kostet ein Irrtum bis zu 5,5 Millionen Euro. Von 2.200 Kombinationen kostet er in 356 mehr als 2 Millionen Euro, höchstens 7,7.
-- Neue Absolventen arbeiten im Modell ab Januar voll mit. Fangen alle zur Jahresmitte an, sind es 149 statt 185. Der Regler dafür steht auf der Seite.
+- Fangen alle zur Jahresmitte an, zählt 2031 ab 3,7 Prozent Wachstum. Von 2.200 Kombinationen bleiben dann nur 762 unter 2 Millionen Euro, der größte Irrtum kostet 16,8. Wer Mitte 2027 anfängt, arbeitet 2027 nur halb mit und ist 2028 voll da. Der Regler dafür steht auf der Seite.
 - Es gibt manchmal zwei fast gleich gute Zahlen, die weit auseinanderliegen. Die Suche prüft deshalb erst grob den ganzen Bereich.
 - Die Gehälter sind Selbstauskünfte. Für Vice Presidents fehlen sie, dort ist der Wert zu niedrig.
 - Der Rückblick nutzt weltweites Wachstum mit Zukäufen. Er kann die Kosten eines Irrtums zu hoch oder zu niedrig zeigen.

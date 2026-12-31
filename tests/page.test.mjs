@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { BDU_PAY, facts, grid, swing, table } from "../scripts/facts.mjs";
+import { BDU_PAY, facts, grid, gridLate, swing, table } from "../scripts/facts.mjs";
 import { GROWTH } from "../public/history.js";
-import { DEFAULTS, SPANS, best, closeTo, isDiamond, simulate, spread, startShape } from "../public/model.js";
+import { DEFAULTS, SPANS, best, closeTo, isDiamond, laterCost, simulate, spread, startShape } from "../public/model.js";
 import { SOURCES } from "../public/sources.js";
 const root = new URL("../public/", import.meta.url), read = (f) => readFileSync(new URL(f, root), "utf8");
 const html = read("index.html"), js = read("app.js"), css = read("style.css");
@@ -25,7 +25,11 @@ test("der Blick auf 2031 verschiebt die Zahl für 2027 in keiner Grundeinstellun
 });
 
 test("die Grenzen der Aussage sind vollständig genannt", () => {
-  assert.equal(grid.length, 8 * 25 * 11); says(`In allen ${facts.cases} Kombinationen`);
+  assert.equal(grid.length, 8 * 25 * 11); assert.equal(gridLate.length, grid.length); says(`In den ${facts.cases} Kombinationen`);
+  // Die Überschrift. Bis 3,5 Prozent Wachstum und ohne höhere Fluktuation bleibt jeder Irrtum über 2031 unter 2 Millionen, egal ob die Neuen im Januar, im April oder zur Jahresmitte anfangen.
+  for (const g of [grid, gridLate]) { const low = g.filter((x) => x.growth <= 3.5 && x.leave <= 100); assert.equal(low.length, 8 * 5 * 11); assert.ok(low.every((x) => x.cost <= 2000)); }
+  for (const firstYear of [1, .9, .8, .7, .6, .5]) for (let g = 0; g <= 35; g += 5) assert.ok(laterCost({ ...DEFAULTS, firstYear, growth: g / 1000 }) <= 2000, `${firstYear} ${g}`);
+  says("Bis 3,5 Prozent Wachstum kann die Raute warten");
   // Bei höchstens 4 Prozent Wachstum und höchstens der heutigen Fluktuation bleibt 2031 fast überall unwichtig. Die Ausnahmen beginnen dort, wo der Text sie nennt.
   const quiet = grid.filter((x) => x.growth <= 4 && x.leave <= 100), loud = quiet.filter((x) => x.cost > 2000);
   assert.ok(loud.length / quiet.length < 0.02, `${loud.length} von ${quiet.length}`);
@@ -33,15 +37,19 @@ test("die Grenzen der Aussage sind vollständig genannt", () => {
   const cost = (o) => spread({ ...DEFAULTS, ...o }, { key: "ai31", low: SPANS.ai31[0], high: SPANS.ai31[1] }).cost, num = (x) => Number(x.replace(",", ".")), close = closeTo(DEFAULTS);
   const growth = Array.from({ length: 91 }, (_, i) => 3 + i / 10).filter((g) => cost({ growth: g / 100 }) > close); assert.equal(growth[0], num(facts.tightFrom)); assert.equal(growth.at(-1), num(facts.tightTo));
   const leave = Array.from({ length: 21 }, (_, i) => 100 + i).filter((l) => cost({ leave: l / 100 }) > close); assert.equal(leave[0], facts.leaveFrom); assert.equal(leave.at(-1), facts.leaveTo);
+  const late = Array.from({ length: 91 }, (_, i) => 3 + i / 10).find((g) => cost({ growth: g / 100, firstYear: .5 }) > close); assert.equal(late, num(facts.midFrom)); says(`zählt die Raute ab ${facts.midFrom} Prozent Wachstum`);
   says(`Zwischen ${facts.tightFrom} und ${facts.tightTo} Prozent Wachstum`); says(`auf ${facts.leaveFrom} bis ${facts.leaveTo} Prozent von heute`);
 });
 
 test("die Rechnung oben geht auf und nennt 2031 zu Recht nicht", () => {
-  assert.equal(facts.work - facts.stay - facts.help, facts.lean); says("2031 kommt in der Rechnung für 2027 nicht vor");
+  assert.equal(facts.work - facts.stay - facts.help, facts.lean); says("KI bis 2031 kommt in dieser Rechnung nicht vor");
   const cost = (key) => spread(DEFAULTS, { key, low: SPANS[key][0], high: SPANS[key][1] }).cost;
   assert.ok(cost("ai31") < 1); for (const k of ["growth", "leave", "ai27"]) assert.ok(cost(k) > closeTo(DEFAULTS));
-  // Die Tabelle darunter zeigt 0,5, 3, 4,5, 7,2 und 12,2 Prozent. Nur bei 4,5 unterscheiden sich die Zeilen deutlich.
-  for (const g of [0.5, 3, 4.5, 7.2, 12.2]) { const [a, b] = [0.1, 0.65].map((ai31) => best({ ...DEFAULTS, growth: g / 100, ai31 }).hire); assert.equal(Math.abs(a - b) > 0.03, g === 4.5, String(g)); }
+  // Die Tabelle darunter. Umrandet sind im Januar nur 4,5 Prozent, zur Jahresmitte alles ab 4,5.
+  for (const g of [0.5, 3, 4.5, 7.2, 12.2]) for (const firstYear of [1, .5]) {
+    const p = { ...DEFAULTS, growth: g / 100, firstYear }, [a, b] = [0.1, 0.65].map((ai31) => best({ ...p, ai31 }).hire), apart = firstYear === 1 ? g === 4.5 : g >= 4.5;
+    assert.equal(laterCost(p) > closeTo(p), apart, `${g} ${firstYear}`); assert.equal(Math.abs(a - b) > 0.03, apart, `${g} ${firstYear}`);
+  }
 });
 
 test("die beiden Zukünfte sehen so aus, wie es darunter steht", () => {
