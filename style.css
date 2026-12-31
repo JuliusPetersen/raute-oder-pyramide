@@ -224,7 +224,7 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
   .top { padding: 34px 0 30px; }
   #dots { min-height: 330px; }
   .sum { grid-template-columns: 1fr; gap: 0; } .sum > div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; } .sum dt { margin: 0; } .sum dd { font-size: 2.3rem; } .sum .open { border-top: 2px solid var(--stage-ink-2); margin-top: 6px; padding-top: 12px; }
-  .cases th, .cases td { padding: 9px 2px; } .cases td { font-size: 1.05rem; } .cases .start { padding-left: 6px; } .cases td span { padding: 1px 4px; margin-right: -4px; } .cases thead th { font-size: .76rem; hyphens: auto; } .cases th span { font-size: .8rem; }
+  .cases th, .cases td { padding: 9px 2px; } .cases td { font-size: 1.05rem; } .cases .start { padding-left: 6px; } .cases td span { padding: 1px 4px; margin-right: -4px; } .cases thead th { font-size: .76rem; hyphens: manual; } .cases th span { font-size: .8rem; }
   .map button { height: 44px; font-size: .86rem; border-radius: 3px; }
   .map th { font-size: .76rem; }
   .map thead th:first-child, .map tbody th { width: 15%; }
@@ -246,3 +246,8 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
   @page { size: A4; margin: 14mm 17mm; }
   main > section { padding-top: 0; } body { font-size: 10.5pt; line-height: 1.45; } body.memo-only { font-size: 9.6pt; } body.memo-only .memo h3 { margin: 12px 0 4px; } body.memo-only .memo th, body.memo-only .memo td { padding: 4px 12px 4px 0; } body.memo-only .memo .options td, body.memo-only .memo .options th { padding-right: 0; } body.memo-only .memo p { max-width: none; } body.memo-only .memo table { font-size: 9pt; } body.memo-only .memo .note { font-size: 8pt; max-width: none; } body.memo-only .memo h3 { font-size: 11pt; } body.memo-only .memo .ask { font-size: 13pt; } body.memo-only .memo th, body.memo-only .memo td { font-size: 9.4pt; line-height: 1.35; }
 }
+.from { width: 100%; border-collapse: collapse; margin: 6px 0 14px; }
+.from th, .from td { padding: 6px 8px; text-align: right; border-top: 1px solid var(--stage-2); }
+.from th:first-child { text-align: left; padding-left: 0; } .from thead th { border-top: 0; vertical-align: bottom; font-size: .88rem; font-weight: 400; color: var(--stage-ink-2); }
+.from tbody th { font-weight: 400; } .from td { font-weight: 650; }
+.answer h3 + .from { margin-top: 2px; } .answer p + h3 { margin-top: 26px; }

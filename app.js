@@ -120,7 +120,7 @@ function drawStart() {
   $("gapBar").replaceChildren(...[["stay", s.stay], ["help", s.help], ["open", s.open]].map(([cls, n]) => el("span", { class: cls, style: `flex:${n.toFixed(1)}` })));
   const close = closeTo(DEFAULTS), starts = [[1, "Start im Januar"], [0.5, "Start zur Jahresmitte"]];
   $("cases").replaceChildren(el("thead", {}, el("tr", {}, el("th", { scope: "col", rowspan: 2, text: "Wachstum 2027" }), ...starts.map(([, text]) => el("th", { scope: "colgroup", colspan: 2, class: "start", text }))),
-    el("tr", {}, ...starts.flatMap(() => ["Pyramide", "Raute"].map((text, i) => el("th", { scope: "col", class: i ? "" : "start", text }))))),
+    el("tr", {}, ...starts.flatMap(() => ["Pyra\u00admide", "Raute"].map((text, i) => el("th", { scope: "col", class: i ? "" : "start", text }))))),
     el("tbody", {}, ...SCENES.map(([growth, note]) => el("tr", growth === DEFAULTS.growth ? { class: "base" } : {}, el("th", { scope: "row" }, el("b", { text: percent(growth) }), el("span", { text: note })),
       ...starts.flatMap(([firstYear]) => { const q = { ...DEFAULTS, growth, firstYear }, apart = laterCost(q) > close; return [0.1, 0.65].map((ai31, i) => el("td", { class: `${i ? "" : "start"}${apart ? " apart" : ""}` }, el("span", { text: num(best({ ...q, ai31 }).hire * today) }))); })))));
 }
@@ -304,8 +304,8 @@ function zoneText(p) {
     const least = Math.min(...[growth, then && then.growth].filter(Boolean).map((b) => b[0])), risky = leave || (then && then.leave);
     zoneKey = key;
     zoneNow = {
-      memo: [now && `Die Raute zählt erst bei ${now}.`, already ? "Fangen die Neuen erst zur Jahresmitte an, zählt sie schon jetzt." : then && then.growth ? `Fangen die Neuen erst zur Jahresmitte an, zählt sie ab ${tenth(then.growth[0])}\u00a0% Wachstum.` : ""].filter(Boolean).join(" "),
-      slide: already ? ", solange alle im Januar anfangen" : [least < Infinity && `, solange wir weniger als ${tenth(least)}\u00a0% wachsen`, risky && `${least < Infinity ? " und" : ", solange"} die Fluktuation nicht steigt`].filter(Boolean).join("")
+      memo: [now && `Die Raute zählt erst bei ${now}.`, already ? "Fangen die Neuen erst zur Jahresmitte an, zählt sie schon jetzt." : then && then.growth ? `Fangen die Neuen erst zur Jahresmitte an, zählt sie ab ${tenth(then.growth[0])}\u00a0% Wachstum. Bisher waren es ${tenth(p.startGrowth)}\u00a0% im Jahr.` : ""].filter(Boolean).join(" "),
+      slide: already ? ", solange alle im Januar anfangen" : [least < Infinity && `, solange wir ${least <= p.startGrowth ? `statt bisher ${tenth(p.startGrowth)}\u00a0% ` : ""}unter ${tenth(least)}\u00a0% wachsen`, risky && `${least < Infinity ? " und" : ", solange"} die Fluktuation nicht steigt`].filter(Boolean).join("")
     };
   };
   if (zoneKey === null) { find(); return zoneNow; }
@@ -349,7 +349,7 @@ function drawMemo(p, rows, top, c, moved) {
     bars = c.stakes.map((s) => [name(s), s]); barTitle = "So weit wandert die beste Zahl zwischen den Antworten auf diese Frage, in Prozent der heutigen Einstellungen"; barNote = "Die Balken gehen vom mittleren Wert der Runde aus. Der Vorschlag hält den größten Verlust klein und kann deshalb daneben liegen.";
     table = { title: talk.length ? `Zuerst ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Kostet bis zu", "Wer prüft", "Bis wann"], widths: [1.25, 1.3, 0.95, 1.2, 1.05],
       rows: c.stakes.map((s) => [name(s), range(s), costs(s), sureOf(s)[0] || CHECK[s.key], s.cost >= close ? "[Datum]" : "Mitte 2027"]), close: `${compare(c.stakes, close, p)}${talk.length ? later : ""}`, notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
-    decide = [talk.length ? `Endgültig entscheiden wir am [Datum]. Bis dahin prüfen wir ${join(talk.map(name))}.` : "Endgültig entscheiden wir am [Datum].", "Über 2028 entscheiden wir Mitte 2027 neu.", ...(c.stakes.find((s) => s.key === "ai31").cost < close ? [`Bis dahin kann die Frage nach der Raute warten${zoneText(middle).slide}.`] : [])];
+    decide = [talk.length ? `Endgültig entscheiden wir am [Datum]. Bis dahin prüfen wir ${join(talk.map(name))}.` : "Endgültig entscheiden wir am [Datum].", "Über 2028 entscheiden wir Mitte 2027 neu.", ...(c.stakes.find((s) => s.key === "ai31").cost < close ? [`Die Raute kann warten${zoneText(middle).slide}.`] : [])];
   } else {
     const s = shortfall(p), fits = Math.abs(s.hires / today - top.hire) <= 0.015;
     const with_ = `Gerechnet ist mit ${b.growth ? `${pct(Math.abs(b.growth))} ${b.growth < 0 ? "weniger" : "mehr"}` : "gleich viel"} Projektarbeit, ${Math.round(b.leave * 100) === 100 ? "gleicher Fluktuation wie heute" : `einer Fluktuation von ${pct(b.leave)} des heutigen Werts`} und damit, dass KI 2027 schon ${pct(b.ai27)} der Einstiegsarbeit übernimmt. Fast gleich gut wie ${pct(top.hire)} sind ${near(p)}.`;
@@ -371,7 +371,7 @@ function drawMemo(p, rows, top, c, moved) {
     bars = ["growth", "leave", "ai27", "offshore", "firstYear", "ai31"].map((k) => [BELIEFS.find((x) => x.key === k).name, moved[k]]); barTitle = "So weit wandert die beste Zahl, wenn sich nur diese Annahme ändert, in Prozent der heutigen Einstellungen";
     table = { title: "Fünf Werte prüfen wir, bevor wir endgültig entscheiden", head: ["Wert für 2027", "Annahme", "Wer prüft", "Bis wann"], widths: [1.45, 1.85, 1.45, 1.0], rows: need.map(([k, n, now]) => [n, now, CHECK[k], "[Datum]"]), close: `Alle antworten einzeln, bevor wir darüber sprechen.${wait.includes("ai31") ? " KI bis 2031 fragen wir mit ab, für 2027 kann sie warten." : ""}`, notes: "Der Fragebogen dafür liegt auf der Seite mit dem Modell. Zuständige sind ein Vorschlag, die Termine setzt das CEO Office." };
     decide = ["Endgültig entscheiden wir am [Datum], wenn die fünf Werte auf der nächsten Seite geprüft sind.", "Über 2028 entscheiden wir Mitte 2027 neu.",
-      matters(moved.ai31) ? "Bis dahin klären wir auch, wie viel Einstiegsarbeit KI bis 2031 übernimmt. Bei diesen Annahmen zählt das schon für 2027." : `Bis dahin kann die Frage nach der Raute warten${zone.slide}.`];
+      matters(moved.ai31) ? "Bis dahin klären wir auch, wie viel Einstiegsarbeit KI bis 2031 übernimmt. Bei diesen Annahmen zählt das schon für 2027." : `Die Raute kann warten${zone.slide}.`];
     scenes = { head: ["Wenn wir wachsen wie", "", "Absolventen"], rows: SCENES.filter(([g, , short]) => short && Math.abs(g - b.growth) > 0.01).map(([growth, , short]) => [short, percent(growth), heads(best({ ...p, growth }).hire)]) };
   }
   const other = { ...p, startGrowth: p.startGrowth > 0.03 ? 0.03 : 0.05 }, was = `Die ${num(today)} für heute sind gerechnet, mit ${pct(p.startGrowth)} Wachstum in den Jahren davor.${round ? "" : ` Mit ${pct(other.startGrowth)} wären es ${num(startShape(other)[0][0])} und der Vorschlag ${num(best(other).hire * startShape(other)[0][0])}.`}`;
@@ -380,7 +380,7 @@ function drawMemo(p, rows, top, c, moved) {
   $("memo").replaceChildren(...kids);
   $("sheet").replaceChildren(...sheet.map(([t, text]) => el("li", {}, el("strong", { text: t + "." }), " " + text)));
   const span = band ? `, Spanne ${heads(band[0])} bis ${heads(band[1])}` : "";
-  const under = `Für ${num(size)} Beraterinnen und Berater${round ? `, aus ${LITTLE[state.voices.length]} Einschätzungen` : ` bei ${pct(b.growth)} Wachstum`}.${band ? ` Von ${heads(band[0])} bis ${heads(band[1])} kostet es bis 2034 höchstens ${mio(close)} mehr.` : ""}`;
+  const under = `Für ${num(size)} ${round ? `Beraterinnen und Berater, aus ${LITTLE[state.voices.length]} Einschätzungen` : `Leute bei ${pct(b.growth)} Wachstum${p.firstYear === 1 ? " und Start im Januar" : p.firstYear === 0.5 ? " und Start zur Jahresmitte" : ""}`}.${band ? ` Von ${heads(band[0])} bis ${heads(band[1])} kostet es bis 2034 höchstens ${mio(close)} mehr.` : ""}`;
   lastMemo = { under, was, scenes, barNote, title: `Für 2027 planen wir mit ${heads(h)} Absolventen, heute sind es ${num(today)}`, options, side, table, source, barTitle, mark: Math.round(h * 100), bars: bars.map(([label, m]) => ({ label, lo: Math.round(m.lo * 100), hi: Math.round(m.hi * 100) })),
     decide: [`Wir planen 2027 mit ${heads(h)} Absolventen${span}.`, ...decide],
     notes: `Ablauf der Sitzung\n${sheet.map(([t, text], i) => `${i + 1}. ${t}. ${text}`).join("\n")}\n\n${whole} ${round ? "Der größte Verlust gilt, wenn eine der Antworten ganz stimmt." : "Der Verlust misst den Abstand zur besten Zahl."}` };
