@@ -5,7 +5,7 @@ for (const q of QUESTIONS) {
   box.className = "question";
   const label = Object.assign(document.createElement("label"), { htmlFor: id, textContent: q.ask });
   const hint = Object.assign(document.createElement("p"), { className: "note", id: id + "-h", textContent: q.hint });
-  const out = Object.assign(document.createElement("output"), { id: id + "-v", textContent: "noch offen, bitte auf die Linie klicken" });
+  const out = Object.assign(document.createElement("output"), { id: id + "-v", textContent: "noch offen" });
   const input = Object.assign(document.createElement("input"), { type: "range", id, min: q.min, max: q.max, step: q.step, value: q.mid });
   const ends = document.createElement("p");
   ends.className = "ends"; ends.setAttribute("aria-hidden", "true");
