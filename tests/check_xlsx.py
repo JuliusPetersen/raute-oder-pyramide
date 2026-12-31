@@ -16,7 +16,7 @@ NODE = shutil.which("node") or os.path.expanduser("~/.local/node/bin/node")
 M = json.loads(subprocess.check_output([NODE, str(ROOT / "scripts/export_defaults.mjs")]))
 name = sys.argv[1]
 fall = M["cases"][name]
-ZEILE = {"growth": 5, "leave": 6, "ai27": 7, "ai31": 8, "hireable": 9, "juniorPrice": 10, "fixedPrice": 11, "passOn": 12, "offshore": 13}
+ZEILE = {"growth": 5, "leave": 6, "ai27": 7, "ai31": 8, "hireable": 9, "juniorPrice": 10, "fixedPrice": 11, "passOn": 12, "offshore": 13, "firstYear": 14}
 
 wb = openpyxl.load_workbook(DATEI)
 for key, wert in fall["over"].items():

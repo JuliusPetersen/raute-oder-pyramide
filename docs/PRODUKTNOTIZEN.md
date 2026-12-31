@@ -34,13 +34,16 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - Senior Consultant und Manager standen zuerst auf einer zu niedrigen Konzernstufe und bekamen damit eine zu hohe Fluktuation. Die Gehälter waren Branchenwerte. Jetzt stehen dort Angaben zu Capgemini Invent. Die beste Zahl blieb gleich, die Beträge haben sich geändert.
 - Eine weitere Prüfung fand, dass die Seite Kosten an zwei Stellen verschieden rechnete und dass niemand die 82 Prozent nachvollziehen konnte. Jetzt gibt es eine Definition und eine Rechnung mit vier Zahlen, auch in der Excel-Datei.
 - Ich hatte nur mit der heutigen Fluktuation geprüft, wann 2031 doch zählt. Mit höherer Fluktuation passiert es früher. Jetzt sind 1.144 Kombinationen gerechnet, und die Grenze steht auf der Seite.
+- Die letzte Prüfung fand, dass das Modell den Start der Neuen stillschweigend auf Januar legte, und dass Folie eins eine Zahl beschloss, deren Annahmen Folie zwei erst prüfen wollte. Jetzt gibt es dafür einen Regler, und Folie eins beschließt eine Planzahl mit Spanne und einem Termin für die endgültige Entscheidung.
+- Für KI bis 2031 hatte ich in den Kombinationen nur vier Stufen gerechnet. Mit zwölf Stufen sind es 171 statt 157 teure Fälle.
 - Die Jahre je Stufe waren fest, obwohl genau sie die erste offene Frage sind. Jetzt lassen sie sich auf der Seite ändern.
 
 ## Bekannte Schwächen
 - Das Ergebnis hängt daran, dass die Einheit jedes Jahr neu entscheiden darf und 2028 genug Absolventen findet.
 - Fallen schon 2028 mehr als 40 Prozent der Einstiegsarbeit weg, zählt der Blick auf 2031 doch schon für 2027.
 - Erwarten die beiden Lager schon für 2027 verschieden viel KI, können die besten Zahlen weit auseinanderliegen. Bei 2 und 13 Prozent sind es 90 und 59 Prozent statt zweimal 82.
-- Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch. Das passiert bei 5 bis 7 Prozent Wachstum oder schon bei 3 Prozent, wenn die Fluktuation um ein Zehntel steigt. Von 1.144 Kombinationen kostet ein Irrtum über 2031 in 157 mehr als 2 Millionen Euro, höchstens 6,4.
+- Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch. Das passiert bei 5 bis 7 Prozent Wachstum oder schon bei 3 Prozent, wenn die Fluktuation um ein Zehntel steigt. Von 1.144 Kombinationen kostet ein Irrtum über 2031 in 171 mehr als 2 Millionen Euro, höchstens 7,7. Zwischen 5 und 9 Prozent Wachstum betrifft das 24 Prozent der Kombinationen, und die Branche erwartet für 2027 im Schnitt 7,2 Prozent.
+- Neue Absolventen arbeiten im Modell ab Januar voll mit. Fangen alle zur Jahresmitte an, sind es 149 statt 185. Der Regler dafür steht auf der Seite.
 - Es gibt manchmal zwei fast gleich gute Zahlen, die weit auseinanderliegen. Die Suche prüft deshalb erst grob den ganzen Bereich.
 - Die Gehälter sind Selbstauskünfte. Für Vice Presidents fehlen sie, dort ist der Wert zu niedrig.
 - Der Rückblick nutzt weltweites Wachstum mit Zukäufen. Er kann die Kosten eines Irrtums zu hoch oder zu niedrig zeigen.
@@ -52,7 +55,7 @@ Niemand aus einer Beratung hat das Modell bisher benutzt. Offen ist, ob Stufen u
 
 ## Erster Test
 - **Annahme.** Vor der Sitzung liegen die Einschätzungen weiter auseinander, als die Runde glaubt, und zwar bei Fragen für 2027.
-- **Aufbau.** Vier Personen füllen den Fragebogen aus, bevor das Thema auf der Tagesordnung steht.
-- **Erfolg.** Alle sind in fünf Minuten fertig, und die Runde beginnt mit dem teuersten Streitpunkt.
+- **Aufbau.** Vier Personen tippen zuerst, welche Frage am meisten Geld kostet. Dann füllen sie den Fragebogen aus, bevor das Thema auf der Tagesordnung steht.
+- **Erfolg.** Mindestens zwei tippen falsch, alle sind in fünf Minuten fertig, und die Runde beginnt mit dem teuersten Streitpunkt.
 - **Abbruch.** Antworten alle fast gleich oder will niemand Zahlen nennen, reicht eine Mail mit drei Fragen.
 - **Später.** Mitte 2027 werden Nachfrage und Kündigungen mit den Antworten verglichen.

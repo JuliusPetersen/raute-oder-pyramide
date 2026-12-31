@@ -32,6 +32,7 @@ SKALAR = [
     ("fixedPrice", "Festpreise, Anteil am Umsatz", "pct", "Konzernwert. Rund 35 % wurden 2025 nach Zeit abgerechnet, sagt der Capgemini-Chef."),
     ("passOn", "Rabatt, Anteil der Ersparnis für Kunden bei Festpreisen", "pct", "Annahme."),
     ("offshore", "Einstiegsarbeit, die ab 2027 zusätzlich an Near- und Offshore-Teams geht", "pct", "Eigene Entscheidung."),
+    ("firstYear", "Anteil des ersten Jahres, den neue Absolventen schon arbeiten", "pct", "Annahme. 100 % heißt Start im Januar."),
     ("aiSenior", "Wirkung von KI bei Senior Consultants gegenüber dem Einstieg", "pct", "Annahme."),
     ("ramp", "Jahre von 2027 bis zum vollen Wegfall", "int", "Annahme."),
     ("startGrowth", "Bisheriges Wachstum der Einheit pro Jahr", "pct", "Annahme. Daraus ergibt sich die heutige Form."),
@@ -161,7 +162,7 @@ def block(blatt, start, hire, titel):
     namen = [("vol", "Projektarbeit gegenüber heute", "dez"), ("ki", "Wegfall der Einstiegsarbeit", "dez")]
     namen += [(("vor", l), f"Bedarf ohne KI, {s}", "zahl1") for l, s in enumerate(STUFEN)] + [(("bed", l), f"Bedarf, {s}", "zahl1") for l, s in enumerate(STUFEN)]
     namen += [(("n", l, k), f"{STUFEN[l]}, Jahr {k + 1}" if l < 4 else STUFEN[4], "zahl1") for l, k in zellen]
-    namen += [(("hat", l), f"Personen, {s}", "zahl1") for l, s in enumerate(STUFEN)] + [(("nutz", l), f"Beschäftigt, {STUFEN[l]}", "zahl1") for l in (4, 3, 2, 1, 0)]
+    namen += [(("hat", l), f"Personen im Jahresschnitt, {s}", "zahl1") for l, s in enumerate(STUFEN)] + [(("nutz", l), f"Beschäftigt, {STUFEN[l]}", "zahl1") for l in (4, 3, 2, 1, 0)]
     namen += [("bank", "Ohne Projekt", "zahl1")] + [(("lat", l), f"Vom Markt, {STUFEN[l]}", "zahl1") for l in (1, 2, 3, 4)]
     namen += [("fuehr", "Anteil der Projekte mit genug Führung", "dez"), ("zeit", "Umsatz nach Zeit, wenn alles so abgerechnet würde", "zahl"), ("fest", "Umsatz zum alten Festpreis", "zahl"), ("um", "Umsatz in Tsd. €", "zahl"), ("ko", "Kosten in Tsd. €", "zahl"), ("db", "Deckungsbeitrag in Tsd. €", "summe")]
     for n, text, _ in namen:
@@ -175,6 +176,8 @@ def block(blatt, start, hire, titel):
         S("ki", f"{A['ai27']}+(MAX({A['ai27']},{A['ai31']})-{A['ai27']})*MIN(1,{t}/{A['ramp']})")
         for l in range(5):
             heute = "+".join(A["start", l, k] for ll, k in zellen if ll == l)
+            if l == 0:
+                heute += f"-(1-{A['firstYear']})*{A['start', 0, 0]}"
             S(("vor", l), f"({heute})*{R('vol')}" + (f"*(1-{A['offshore']})" if l == 0 else ""))
             S(("bed", l), R(("vor", l)) + (f"*(1-{R('ki')})" if l == 0 else f"*(1-{R('ki')}*{A['aiSenior']})" if l == 1 else ""))
         for l, k in zellen:
@@ -184,7 +187,7 @@ def block(blatt, start, hire, titel):
             if (l, k) == (0, 0):
                 eigene = "+".join(R(("n", 0, kk)) for kk in range(1, STAY[0]))
                 oben = "+".join(R(("hat", x)) for x in (1, 2, 3, 4)) + "".join(f"-{R(('nutz', x))}" for x in (1, 2, 3, 4))
-                S(("n", 0, 0), f"{hz}*{A['start', 0, 0]}" if t == 0 else f"MAX(0,{R(('bed', 0))}-({eigene})-({oben}))")
+                S(("n", 0, 0), f"{hz}*{A['start', 0, 0]}" if t == 0 else f"MAX(0,{R(('bed', 0))}-({eigene})-({oben}))/{A['firstYear']}")
             elif l == 4:
                 S(("n", 4, 0), f"{vorher(4, 0)}*(1-{A['geht', 4]})+{vorher(3, STAY[3] - 1)}*(1-{A['geht', 3]})")
             elif k == 0:
@@ -192,7 +195,7 @@ def block(blatt, start, hire, titel):
             else:
                 S(("n", l, k), f"{vorher(l, k - 1)}*(1-{A['geht', l]})")
         for l in range(5):
-            S(("hat", l), "+".join(R(("n", ll, k)) for ll, k in zellen if ll == l))
+            S(("hat", l), "+".join(R(("n", ll, k)) + (f"*{A['firstYear']}" if (ll, k) == (0, 0) else "") for ll, k in zellen if ll == l))
         # Wer oben übrig ist, hilft eine Stufe tiefer. Übrig = Summe der Personen minus Summe der Beschäftigten darüber.
         for l in (4, 3, 2, 1, 0):
             da = "+".join([R(("hat", x)) for x in range(l, 5)]) + "".join(f"-{R(('nutz', x))}" for x in range(l + 1, 5))
@@ -226,12 +229,12 @@ m.setze("Ergebnis", 5, 0, "Deckungsbeitrag 2027 bis 2034 in Mio. €"); m.setze(
 # Kurzrechnung, dieselben vier Zahlen wie oben auf der Seite
 R27 = lambda n: "Rechnung!" + xl_rowcol_to_cell(z[n], 1)
 kurz = [
-    ("Stellen im Einstieg heute", "=" + "+".join(A["start", 0, k] for k in range(STAY[0])), "zahl", "Aus dem Blatt Annahmen, heutige Form"),
+    ("Stellen im Einstieg heute", "=" + "+".join(A["start", 0, k] for k in range(STAY[0])) + f"-(1-{A['firstYear']})*{A['start', 0, 0]}", "zahl", "Aus dem Blatt Annahmen, heutige Form"),
     ("Stellen im Einstieg 2027", "=" + R27(("bed", 0)), "zahl", "Nach Wachstum, KI im Jahr 2027 und Near- und Offshore"),
     ("Einsteiger, die bleiben", "=" + "+".join(R27(("n", 0, k)) for k in range(1, STAY[0])), "zahl", "Wer kündigt oder aufsteigt, ist schon abgezogen"),
     ("Erfahrene, die aushelfen", "=MIN(MAX(0,B4-B5)," + "+".join(R27(("hat", l)) for l in (1, 2, 3, 4)) + "".join("-" + R27(("nutz", l)) for l in (1, 2, 3, 4)) + ")", "zahl", "Wer weiter oben gerade kein Projekt hat"),
     ("Es fehlen", "=MAX(0,B4-B5-B6)", "summe", "KI bis 2031 kommt in dieser Rechnung nicht vor"),
-    ("Gemessen an den Einstellungen heute", f"=B7/{A['start', 0, 0]}", "proz", "Bis 2034 gerechnet kann eine andere Zahl besser sein. Das zeigt das Blatt Ergebnis."),
+    ("Gemessen an den Einstellungen heute", f"=B7/{A['firstYear']}/{A['start', 0, 0]}", "proz", "Bis 2034 gerechnet kann eine andere Zahl besser sein. Das zeigt das Blatt Ergebnis."),
 ]
 m.setze("Kurzrechnung", 0, 0, "Wie viele Absolventen fehlen 2027?", "titel")
 for i, (text, formel, fmt, notiz) in enumerate(kurz, 2):

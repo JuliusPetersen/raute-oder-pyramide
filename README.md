@@ -9,7 +9,9 @@ Zur Seite: https://raute-oder-pyramide.bot-pulse.workers.dev
 ## Was herauskommt
 
 - Bei 1.000 Beraterinnen und Beratern und 3 Prozent Wachstum gibt es 2027 im Einstieg 504 Stellen. 304 Leute sind dann noch da, 15 Stellen übernehmen Erfahrene. Es fehlen 185 Absolventen, das sind 82 Prozent der heutigen Einstellungen. Fast gleich gut sind 65 bis 90 Prozent.
-- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, ändert diese Zahl nicht. Von 1.144 Kombinationen aus Wachstum, Fluktuation und KI im Jahr 2027 kostet ein Irrtum über 2031 in 987 höchstens 2 Millionen Euro. Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch.
+- Ob KI bis 2031 nur 10 oder 65 Prozent der Einstiegsarbeit übernimmt, ändert diese Zahl nicht. Von 1.144 Kombinationen aus Wachstum, Fluktuation und KI im Jahr 2027 kostet ein Irrtum über 2031 in 973 höchstens 2 Millionen Euro. Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch.
+- Das Wachstum zählt am meisten. Mit 7,2 Prozent, der Erwartung der Managementberatungen für 2027, wären es 218 Absolventen. Mit 12,2 Prozent wie bei der Strategieberatung von Capgemini weltweit wären es 245.
+- Das Modell lässt alle Neuen im Januar anfangen. Bei Start zur Jahresmitte sind es 149 statt 185. Dafür gibt es einen Regler.
 - Nachfrage, Fluktuation und KI im Jahr 2027 verschieben die Zahl um 29 bis 35 Punkte. Wer nach der falschen Annahme plant, verliert bis 2034 je nach Frage bis zu 6,7 bis 8,5 Millionen Euro.
 - Die Beträge sind klein gegenüber dem gesamten Deckungsbeitrag von rund 506 Millionen Euro.
 

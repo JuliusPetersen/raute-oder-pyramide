@@ -14,13 +14,13 @@ export const robust = {
 };
 export const table = Object.fromEntries(Object.entries(robust).map(([n, o]) => [n, Object.fromEntries(KEYS.map((k) => [k, swing(k, o)]))]));
 
-// Wann zählt der Blick auf 2031 doch? Wachstum 0 bis 12, Fluktuation 80 bis 115 und KI 2027 von 0 bis 10 Prozent, je vier Zukünfte, jede gegen jede.
-const futures = [.1, .25, .45, .65];
+// Wann zählt der Blick auf 2031 doch? Wachstum 0 bis 12, Fluktuation 80 bis 115 und KI 2027 von 0 bis 10 Prozent, je zwölf Zukünfte von 10 bis 65 Prozent KI, jede gegen jede.
+const futures = Array.from({ length: 12 }, (_, i) => (10 + 5 * i) / 100);
 export const grid = [80, 85, 90, 95, 100, 105, 110, 115].flatMap((leave) => Array.from({ length: 13 * 11 }, (_, i) => {
   const growth = Math.floor(i / 11), now = i % 11, views = futures.map((ai31) => P({ leave: leave / 100, growth: growth / 100, ai27: now / 100, ai31 })), tops = views.map((v) => best(v)), hires = tops.map((t) => r(t.hire * 100));
   return { leave, growth, now, swing: Math.max(...hires) - Math.min(...hires), cost: Math.max(...views.flatMap((v, k) => tops.map((t) => tops[k].total - result(v, t.hire)))) };
 }));
-const calm = grid.filter((x) => x.cost <= 2000).length, whole = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, ".");
+const tight = grid.filter((x) => x.growth >= 5 && x.growth <= 9), calm = grid.filter((x) => x.cost <= 2000).length, whole = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, ".");
 const rows = Object.values(table), base = top(), start = startShape(P());
 const turn = P({ ai31: .65 }), tops = best(turn), stop = simulate(P(), 0), jumpAt = (growth) => P({ growth, ai27: .1, ai31: .65 });
 const back = lookBack(), dear = back.reduce((a, b) => (b.cost > a.cost ? b : a));
@@ -34,7 +34,7 @@ export const facts = {
   costGrowth: mio(costs[0]), costLeave: mio(costs[1]), costAi27: mio(costs[2]), costShare: (Math.max(...costs) / base.total * 100).toFixed(1).replace(".", ","),
   evenCost: mio(Math.max(...even.flatMap((q, i) => evenTop.map((t) => evenTop[i].total - result(q, t.hire))))),
   bestPct: r(base.hire * 100), near: range(), bestFlat: hire({ growth: .005 }), best5: hire({ growth: .05 }), cheaper: hire({ juniorPrice: .65 }), stay5: hire({ stay: [5, 3, 3, 4] }),
-  endLow: hire({ ai31: .1 }), endHigh: r(tops.hire * 100), cases: whole(grid.length), casesCalm: whole(calm), casesCost: mio(Math.max(...grid.map((x) => x.cost))), tightLow: hire({ leave: 1.1, ai31: .1 }), tightHigh: hire({ leave: 1.1, ai31: .65 }),
+  endLow: hire({ ai31: .1 }), endHigh: r(tops.hire * 100), cases: whole(grid.length), casesCalm: whole(calm), tightShare: r(tight.filter((x) => x.cost > 2000).length / tight.length * 100), midPct: hire({ firstYear: .5 }), midHeads: r(top({ firstYear: .5 }).hire * start[0][0]), casesCost: mio(Math.max(...grid.map((x) => x.cost))), tightLow: hire({ leave: 1.1, ai31: .1 }), tightHigh: hire({ leave: 1.1, ai31: .65 }),
   evenLow: hire({ ai27: .02, ai31: .1 }), evenHigh: hire({ ai27: .13, ai31: .65 }), planLoss: r((tops.total - result(turn, base.hire, 3)) / 1000),
   turn31: r((simulate(turn, tops.hire)[4].graduates / start[0][0]) * 100), cohort: r(start[0][0]),
   marginBase: r(base.total / 1000), stopShare: ((base.total - result(P(), 0)) / base.total * 100).toFixed(1).replace(".", ","), stopCatchup: r(stop[1].graduates), jump,

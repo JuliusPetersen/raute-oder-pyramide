@@ -43,10 +43,10 @@ main > section { padding: 72px 0 0; }
 .gap-bar { display: flex; gap: 2px; height: 22px; } .gap-bar span { border-radius: 2px; min-width: 3px; }
 .gap-bar .stay { background: var(--person); } .gap-bar .help { background: var(--stage-ink-2); } .gap-bar .open { background: var(--decision); }
 .cases { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
-.cases th, .cases td { padding: 10px 8px; text-align: right; border-top: 1px solid var(--stage-2); }
-.cases th:first-child { text-align: left; padding-left: 0; font-weight: 400; } .cases thead th { border-top: 0; font-weight: 500; color: var(--stage-ink-2); font-size: .95rem; }
-.cases tbody th b { display: block; font-weight: 650; } .cases tbody th span { font-size: .88rem; color: var(--stage-ink-2); }
-.cases td { font-size: 1.5rem; font-weight: 700; } .cases .base { color: var(--decision); }
+.cases th, .cases td { padding: 9px 8px; text-align: right; border-top: 1px solid var(--stage-2); vertical-align: middle; }
+.cases th:first-child { text-align: left; padding-left: 0; } .cases thead th { border-top: 0; vertical-align: bottom; } .cases th { font-weight: 400; }
+.cases th b { font-weight: 650; } .cases thead b, .cases thead span { display: block; } .cases th span { font-size: .88rem; color: var(--stage-ink-2); } .cases tbody th b, .cases tbody th span { display: block; }
+.cases td { font-size: 1.5rem; font-weight: 700; width: 24%; } .cases .base td, .cases .base b { color: var(--decision); }
 .stage h2 { margin-bottom: 4px; }
 .shape-line { margin: 0 0 10px; color: var(--stage-ink-2); min-height: 1.6em; }
 #dots { width: 100%; min-height: 400px; }
@@ -221,7 +221,7 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
   .top { padding: 34px 0 30px; }
   #dots { min-height: 330px; }
   .sum { grid-template-columns: 1fr; gap: 0; } .sum > div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; } .sum dt { margin: 0; } .sum dd { font-size: 2.3rem; } .sum .open { border-top: 2px solid var(--stage-ink-2); margin-top: 6px; padding-top: 12px; }
-  .cases th, .cases td { padding: 9px 4px; } .cases td { font-size: 1.15rem; } .cases tbody th { width: 38%; } .cases tbody th span { font-size: .8rem; }
+  .cases th, .cases td { padding: 9px 4px; } .cases td { font-size: 1.25rem; } .cases th span { font-size: .8rem; }
   .map button { height: 44px; font-size: .86rem; border-radius: 3px; }
   .map th { font-size: .76rem; }
   .map thead th:first-child, .map tbody th { width: 15%; }
@@ -241,5 +241,5 @@ footer p { max-width: 74ch; margin: 0 0 10px; }
   body.memo-only > :not(main), body.memo-only main > :not(#vorlage), body.memo-only .memo-actions, body.memo-only .adjust { display: none !important; }
   body.memo-only .memo { border: 0; padding: 0; max-width: none; }
   @page { size: A4; margin: 14mm 17mm; }
-  main > section { padding-top: 0; } body { font-size: 10.5pt; line-height: 1.45; } body.memo-only { font-size: 9.6pt; } body.memo-only .memo h3 { margin: 12px 0 4px; } body.memo-only .memo th, body.memo-only .memo td { padding: 4px 12px 4px 0; } body.memo-only .memo .options td, body.memo-only .memo .options th { padding-right: 0; } body.memo-only .memo p { max-width: none; } body.memo-only .memo table { font-size: 9pt; } body.memo-only .memo .note { font-size: 8pt; max-width: none; } body.memo-only .memo h3 { font-size: 11pt; } body.memo-only .memo .ask { font-size: 13pt; }
+  main > section { padding-top: 0; } body { font-size: 10.5pt; line-height: 1.45; } body.memo-only { font-size: 9.6pt; } body.memo-only .memo h3 { margin: 12px 0 4px; } body.memo-only .memo th, body.memo-only .memo td { padding: 4px 12px 4px 0; } body.memo-only .memo .options td, body.memo-only .memo .options th { padding-right: 0; } body.memo-only .memo p { max-width: none; } body.memo-only .memo table { font-size: 9pt; } body.memo-only .memo .note { font-size: 8pt; max-width: none; } body.memo-only .memo h3 { font-size: 11pt; } body.memo-only .memo .ask { font-size: 13pt; } body.memo-only .memo th, body.memo-only .memo td { font-size: 9.4pt; line-height: 1.35; }
 }
