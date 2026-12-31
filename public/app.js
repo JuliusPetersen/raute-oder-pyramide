@@ -1,4 +1,4 @@
-import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, nearBest, closeTo, common, result, isDiamond, median, shortfall, spread, stakes, SPANS } from "./model.js";
+import { DEFAULTS, LEVELS, START_YEAR, startShape, simulate, best, nearBest, closeTo, common, result, isDiamond, median, shortfall, spread, stakes, SPANS, whenLaterMatters } from "./model.js";
 import { SOURCES } from "./sources.js";
 import { QUESTIONS, MAX_ANSWERS, cleanLabel, parse, read, tokens, write } from "./answers.js";
 import { lookBack } from "./history.js";
@@ -111,8 +111,8 @@ function drawDecision(p, rows, top) {
 
 /* ---------- Die Rechnung für 2027 ---------- */
 // Oben auf der Seite, immer mit den Startwerten.
-// Jedes Wachstum hat eine Quelle, außer der 5. Dort zählt 2031 doch, deshalb steht sie dabei.
-const SCENES = [[0.005, "wie der deutsche Beratungsmarkt 2025", "Beratungsmarkt Deutschland 2025"], [0.03, "wie Capgemini 2026 in der Region mit Deutschland"], [0.05, "dazwischen, hier zählt 2031 doch"], [0.072, "wie es Managementberatungen für 2027 erwarten", "Beratungen, Erwartung für 2027"], [0.122, "wie die Strategieberatung von Capgemini 2026 weltweit, mit Zukäufen", "Strategie weltweit, mit Zukäufen"]];
+// Jedes Wachstum hat eine Quelle, außer den 4,5. Dort zählt 2031 doch, deshalb steht sie dabei.
+const SCENES = [[0.005, "wie der deutsche Beratungsmarkt 2025", "Beratungsmarkt Deutschland 2025"], [0.03, "wie Capgemini 2026 in der Region mit Deutschland"], [0.045, "dazwischen, hier zählt 2031 doch"], [0.072, "wie es Managementberatungen für 2027 erwarten", "Beratungen, Erwartung für 2027"], [0.122, "wie die Strategieberatung von Capgemini 2026 weltweit, mit Zukäufen", "Strategie weltweit, mit Zukäufen"]];
 const percent = (g) => num(g * 100, Number.isInteger(Math.round(g * 1000) / 10) ? 0 : 1) + "\u00a0%";
 function drawStart() {
   const s = shortfall(DEFAULTS), today = startShape(DEFAULTS)[0][0];
@@ -287,6 +287,20 @@ const WHO = { growth: "Vertrieb, Auftragsbestand und offene Angebote", leave: "H
 const CHECK = { growth: "Vertrieb", leave: "HR", ai27: "Projektleitungen", offshore: "Executive Committee", ai31: "CEO Office", firstYear: "HR" };
 const invented = () => state.voices.some((v) => /^(Test|Beispiel) /.test(v.name));
 let lastMemo = null;
+// Die Suche dauert länger als alles andere. Beim Ziehen eines Reglers läuft sie deshalb erst, wenn er stillsteht.
+let zoneKey = null, zoneNow = "", zoneTimer = 0;
+function zoneText(p) {
+  const key = JSON.stringify(p);
+  if (key === zoneKey) return zoneNow;
+  const find = () => {
+    const { growth, leave } = whenLaterMatters(p), tenth = (x) => num(x * 100, Math.round(x * 1000) % 10 ? 1 : 0);
+    const span = (b, show) => (b[2] ? `ab ${show(b[0])}` : b[0] === b[1] ? show(b[0]) : `${show(b[0])} bis ${show(b[1])}`);
+    zoneKey = key; zoneNow = [growth && `${span(growth, tenth)}\u00a0% Wachstum`, leave && `${span(leave, (x) => num(x * 100))}\u00a0% Fluktuation`].filter(Boolean).join(" oder ");
+  };
+  if (zoneKey === null) { find(); return zoneNow; }
+  clearTimeout(zoneTimer); zoneTimer = setTimeout(() => { find(); render(); }, 250);
+  return "";
+}
 function drawMemo(p, rows, top, c, moved) {
   const close = closeTo(p), matters = (m) => m.cost >= close, day = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
   const start = startShape(p), today = start[0][0], size = start.flat().reduce((x, y) => x + y, 0), b = state.beliefs, h = state.hire, heads = (x) => num(x * today);
@@ -320,34 +334,36 @@ function drawMemo(p, rows, top, c, moved) {
     bars = c.stakes.map((s) => [name(s), s]); barTitle = "So weit wandert die beste Zahl zwischen den Antworten auf diese Frage, in Prozent der heutigen Einstellungen"; barNote = "Die Balken gehen vom mittleren Wert der Runde aus. Der Vorschlag hält den größten Verlust klein und kann deshalb daneben liegen.";
     table = { title: talk.length ? `Zuerst ${name(talk[0])}, daran hängen bis zu ${mio(talk[0].cost)}` : "Die Runde ist sich einig genug für einen Beschluss", head: ["Frage", "Antworten", "Kostet bis zu", "Wer prüft", "Bis wann"], widths: [1.25, 1.3, 0.95, 1.2, 1.05],
       rows: c.stakes.map((s) => [name(s), range(s), costs(s), sureOf(s)[0] || CHECK[s.key], s.cost >= close ? "[Datum]" : "Mitte 2027"]), close: `${compare(c.stakes, close, p)}${talk.length ? later : ""}`, notes: "Gerechnet wird Frage für Frage mit allen Antworten der Runde. Bei den übrigen Fragen gilt so lange der mittlere Wert." };
-    decide = [talk.length ? `Endgültig entscheiden wir am [Datum]. Bis dahin prüfen wir ${join(talk.map(name))}.` : "Endgültig entscheiden wir am [Datum].", "Über 2028 entscheiden wir Mitte 2027 neu.", ...(c.stakes.find((s) => s.key === "ai31").cost < close ? ["Ob aus der Pyramide eine Raute wird, muss dafür nicht feststehen."] : [])];
+    decide = [talk.length ? `Endgültig entscheiden wir am [Datum]. Bis dahin prüfen wir ${join(talk.map(name))}.` : "Endgültig entscheiden wir am [Datum].", "Über 2028 entscheiden wir Mitte 2027 neu.", ...(c.stakes.find((s) => s.key === "ai31").cost < close ? ["Ob eine Raute kommt, muss dafür nicht feststehen."] : [])];
   } else {
     const s = shortfall(p), fits = Math.abs(s.hires / today - top.hire) <= 0.015;
     const with_ = `Gerechnet ist mit ${b.growth ? `${pct(Math.abs(b.growth))} ${b.growth < 0 ? "weniger" : "mehr"}` : "gleich viel"} Projektarbeit, ${Math.round(b.leave * 100) === 100 ? "gleicher Fluktuation wie heute" : `einer Fluktuation von ${pct(b.leave)} des heutigen Werts`} und damit, dass KI 2027 schon ${pct(b.ai27)} der Einstiegsarbeit übernimmt. Fast gleich gut wie ${pct(top.hire)} sind ${near(p)}.`;
     const why = `2027 gibt es im Einstieg ${num(s.work)} Stellen. ${num(s.stay)} Leute sind dann noch da, ${num(s.help)} Stellen übernehmen Erfahrene. ${p.firstYear < 1 ? `Es fehlen also rund ${num(s.open)} Stellen. Neue arbeiten im ersten Jahr nur ${pct(p.firstYear)} der Zeit mit, das macht ${num(s.hires)} Absolventen.${fits ? "" : ` Bis 2034 gerechnet sind ${heads(top.hire)} besser.`}` : fits ? `Es fehlen also rund ${heads(top.hire)}.` : `Für 2027 allein fehlen also rund ${num(s.open)}. Bis 2034 gerechnet sind ${heads(top.hire)} besser.`}`;
     const later = { ai31: "ob KI die Pyramide bis 2031 zur Raute macht", fixedPrice: "wie viel wir zum Festpreis verkaufen", juniorPrice: "was Einstiegsarbeit künftig kostet", hireable: "wie viele Erfahrene der Markt hergibt" };
     const keys = Object.keys(later), wait = keys.filter((k) => !matters(moved[k])), open = keys.filter((k) => matters(moved[k]));
+    // Nur wenn 2031 bei diesen Annahmen warten kann, lohnt die Frage, ab wann nicht mehr.
+    const zone = matters(moved.ai31) ? "" : zoneText(p);
     kids.push(H("Warum diese Zahl"), P(`${why} ${with_}`), grid("options", options.head, options.rows, hot));
-    if (wait.length) kids.push(H("Was für 2027 warten kann"), P(`Für die Einstellungen 2027 müssen wir nicht klären, ${join(wait.map((k) => later[k]))}. Ein Irrtum ${wait.length > 1 ? "über eine dieser Fragen" : "darüber"} kostet jeweils weniger als ${mio(close)}.`));
+    if (wait.length) kids.push(H("Was für 2027 warten kann"), P(`Für die Einstellungen 2027 müssen wir nicht klären, ${join(wait.map((k) => later[k]))}. Ein Irrtum ${wait.length > 1 ? "über eine dieser Fragen" : "darüber"} kostet jeweils weniger als ${mio(close)}.${zone ? ` Die Raute zählt erst bei ${zone}.` : ""}`));
     if (open.length) kids.push(H("Was wir zusätzlich klären müssen"), P(`Bei diesen Annahmen zählt auch, ${join(open.map((k) => later[k]))}. Ein Irrtum kostet bis zu ${mio(Math.max(...open.map((k) => moved[k].cost)))}.`));
     const g = b.growth > 0.06 ? b.growth - 0.04 : b.growth + 0.04, f = b.firstYear > 0.6 ? 0.5 : 1, l = b.leave > 1.05 ? 1 : 1.15, a = b.ai27 + 0.05, o = b.offshore + 0.05;
-    const need = [["growth", "Wachstum der Projekte", b.growth, g, alt({ growth: g })], ["leave", "Fluktuation gegenüber heute", b.leave, l, alt({ leave: l })], ["ai27", "Einstiegsarbeit durch KI", b.ai27, a, alt({ ai27: a, ai31: Math.max(a, b.ai31) })], ["offshore", "Zusätzlich an Near- und Offshore", b.offshore, o, alt({ offshore: o })], ["firstYear", "Arbeitszeit der Neuen im ersten Jahr", b.firstYear, f, alt({ firstYear: f })]];
-    kids.push(H("Was wir vor der Entscheidung prüfen"), grid("inputs", ["Wert für 2027", "Annahme", "Woher er kommen kann", "Kommt es anders"], need.map(([k, n, now, other, then]) => [n, pct(now), WHO[k], `Bei ${pct(other)} sind es ${then}`])), P(next));
+    const UNIT = { growth: " pro Jahr", leave: " von heute", ai27: " der Einstiegsarbeit", offshore: " zusätzlich", firstYear: " des ersten Jahres" };
+    const need = [["growth", g], ["leave", l], ["ai27", a], ["offshore", o], ["firstYear", f]].map(([k, other]) => [k, BELIEFS.find((x) => x.key === k).name, pct(b[k]) + UNIT[k], pct(other), alt(k === "ai27" ? { ai27: other, ai31: Math.max(other, b.ai31) } : { [k]: other })]);
+    kids.push(H("Was wir vor der Entscheidung prüfen"), grid("inputs", ["Wert für 2027", "Annahme", "Woher er kommen kann", "Kommt es anders"], need.map(([k, n, now, other, then]) => [n, now, WHO[k], `Bei ${other} sind es ${then}`])), P(next));
     side = { head: "Die Rechnung für 2027", sum: [["Stellen im Einstieg", num(s.work)], ["Einsteiger, die bleiben", "−\u2009" + num(s.stay)], ["Erfahrene, die aushelfen", "−\u2009" + num(s.help)], ["Es fehlen rund", num(p.firstYear < 1 ? s.open : fits ? top.hire * today : s.open)]], text: [p.firstYear < 1 ? `Neue arbeiten im ersten Jahr nur ${pct(p.firstYear)} der Zeit, das macht ${num(s.hires)}.` : "", fits ? "" : `Bis 2034 gerechnet sind ${heads(top.hire)} besser.`].filter(Boolean).join(" ") };
     bars = ["growth", "leave", "ai27", "offshore", "firstYear", "ai31"].map((k) => [BELIEFS.find((x) => x.key === k).name, moved[k]]); barTitle = "So weit wandert die beste Zahl, wenn sich nur diese Annahme ändert, in Prozent der heutigen Einstellungen";
-    table = { title: "Fünf Werte prüfen wir, bevor wir endgültig entscheiden", head: ["Wert für 2027", "Annahme", "Wer prüft", "Bis wann"], widths: [2.05, 0.95, 1.6, 1.15], rows: need.map(([k, n, now]) => [n, pct(now), CHECK[k], "[Datum]"]), close: `Alle antworten einzeln, bevor wir darüber sprechen.${wait.includes("ai31") ? " KI bis 2031 fragen wir mit ab, für 2027 kann sie warten." : ""}`, notes: "Der Fragebogen dafür liegt auf der Seite mit dem Modell. Zuständige sind ein Vorschlag, die Termine setzt das CEO Office." };
-    // Ab welchem Wachstum würde der Blick auf 2031 diese Zahl doch bewegen?
-    const from = matters(moved.ai31) ? null : [1, 2, 3, 4, 5, 6].map((d) => b.growth + d / 100).find((growth) => matters(spread({ ...p, growth }, { key: "ai31", low: SPANS.ai31[0], high: SPANS.ai31[1] })));
+    table = { title: "Fünf Werte prüfen wir, bevor wir endgültig entscheiden", head: ["Wert für 2027", "Annahme", "Wer prüft", "Bis wann"], widths: [1.45, 1.85, 1.45, 1.0], rows: need.map(([k, n, now]) => [n, now, CHECK[k], "[Datum]"]), close: `Alle antworten einzeln, bevor wir darüber sprechen.${wait.includes("ai31") ? " KI bis 2031 fragen wir mit ab, für 2027 kann sie warten." : ""}`, notes: "Der Fragebogen dafür liegt auf der Seite mit dem Modell. Zuständige sind ein Vorschlag, die Termine setzt das CEO Office." };
     decide = ["Endgültig entscheiden wir am [Datum], wenn die fünf Werte auf der nächsten Seite geprüft sind.", "Über 2028 entscheiden wir Mitte 2027 neu.",
-      matters(moved.ai31) ? "Bis dahin klären wir auch, wie viel Einstiegsarbeit KI bis 2031 übernimmt. Bei diesen Annahmen zählt das schon für 2027." : `Ob aus der Pyramide eine Raute wird, muss dafür nicht feststehen.${from ? ` Ab ${pct(from)} Wachstum prüfen wir es vorher.` : ""}`];
+      matters(moved.ai31) ? "Bis dahin klären wir auch, wie viel Einstiegsarbeit KI bis 2031 übernimmt. Bei diesen Annahmen zählt das schon für 2027." : `Ob eine Raute kommt, muss dafür nicht feststehen${zone ? `, außer bei ${zone}` : ""}.`];
     scenes = { head: ["Wenn wir wachsen wie", "", "Absolventen"], rows: SCENES.filter(([g, , short]) => short && Math.abs(g - b.growth) > 0.01).map(([growth, , short]) => [short, percent(growth), heads(best({ ...p, growth }).hire)]) };
   }
+  const other = { ...p, startGrowth: p.startGrowth > 0.03 ? 0.03 : 0.05 }, was = `Die ${num(today)} für heute sind gerechnet, mit ${pct(p.startGrowth)} Wachstum in den Jahren davor.${round ? "" : ` Mit ${pct(other.startGrowth)} wären es ${num(startShape(other)[0][0])} und der Vorschlag ${num(best(other).hire * startShape(other)[0][0])}.`}`;
   const source = `Modellrechnung ${own}, ohne interne Daten von Capgemini.${fake} Stand ${day}.`, whole = `Der gesamte Deckungsbeitrag von 2027 bis 2034 liegt im Modell bei ${mio(top.total)}.`;
-  kids.push(el("p", { class: "note", text: `${source} ${whole} Zuständigkeiten sind ein Vorschlag.` }));
+  kids.push(el("p", { class: "note", text: `${source} ${was} ${whole} Zuständigkeiten sind ein Vorschlag.` }));
   $("memo").replaceChildren(...kids);
   const span = band ? `, Spanne ${heads(band[0])} bis ${heads(band[1])}` : "";
   const under = `Für ${num(size)} Beraterinnen und Berater${round ? `, aus ${LITTLE[state.voices.length]} Einschätzungen` : ` bei ${pct(b.growth)} Wachstum`}.${band ? ` Von ${heads(band[0])} bis ${heads(band[1])} kostet es bis 2034 höchstens ${mio(close)} mehr.` : ""}`;
-  lastMemo = { under, scenes, barNote, title: `Für 2027 planen wir mit ${heads(h)} Absolventen, heute sind es ${num(today)}`, options, side, table, source, barTitle, mark: Math.round(h * 100), bars: bars.map(([label, m]) => ({ label, lo: Math.round(m.lo * 100), hi: Math.round(m.hi * 100) })),
+  lastMemo = { under, was, scenes, barNote, title: `Für 2027 planen wir mit ${heads(h)} Absolventen, heute sind es ${num(today)}`, options, side, table, source, barTitle, mark: Math.round(h * 100), bars: bars.map(([label, m]) => ({ label, lo: Math.round(m.lo * 100), hi: Math.round(m.hi * 100) })),
     decide: [`Wir planen 2027 mit ${heads(h)} Absolventen${span}.`, ...decide],
     notes: `${whole} ${round ? "Der größte Verlust gilt, wenn eine der Antworten ganz stimmt." : "Der Verlust misst den Abstand zur besten Zahl."}` };
 }

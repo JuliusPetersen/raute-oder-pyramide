@@ -33,16 +33,16 @@ Ein CEO Office, das die Vorlage für das Executive Committee schreibt. Es fragt 
 - Zuerst war eine Auswertung von Stellenanzeigen geplant. Die Anzeigen laufen teils seit 2022, daraus lässt sich nichts ablesen. Das ist wieder draußen.
 - Senior Consultant und Manager standen zuerst auf einer zu niedrigen Konzernstufe und bekamen damit eine zu hohe Fluktuation. Die Gehälter waren Branchenwerte. Jetzt stehen dort Angaben zu Capgemini Invent. Die beste Zahl blieb gleich, die Beträge haben sich geändert.
 - Eine weitere Prüfung fand, dass die Seite Kosten an zwei Stellen verschieden rechnete und dass niemand die 82 Prozent nachvollziehen konnte. Jetzt gibt es eine Definition und eine Rechnung mit vier Zahlen, auch in der Excel-Datei.
-- Ich hatte nur mit der heutigen Fluktuation geprüft, wann 2031 doch zählt. Mit höherer Fluktuation passiert es früher. Jetzt sind 1.144 Kombinationen gerechnet, und die Grenze steht auf der Seite.
+- Ich hatte nur mit der heutigen Fluktuation geprüft, wann 2031 doch zählt. Mit höherer Fluktuation passiert es früher. Jetzt sind 2.200 Kombinationen gerechnet, und die Grenze steht auf der Seite.
 - Die letzte Prüfung fand, dass das Modell den Start der Neuen stillschweigend auf Januar legte, und dass Folie eins eine Zahl beschloss, deren Annahmen Folie zwei erst prüfen wollte. Jetzt gibt es dafür einen Regler, und Folie eins beschließt eine Planzahl mit Spanne und einem Termin für die endgültige Entscheidung.
-- Für KI bis 2031 hatte ich in den Kombinationen nur vier Stufen gerechnet. Mit zwölf Stufen sind es 171 statt 157 teure Fälle.
+- Auf Folie eins stand kurz, dass 2031 ab 5 Prozent Wachstum zählt. Gesucht hatte ich nur in ganzen Prozentschritten und dabei die teuerste Stelle bei 4,5 Prozent übersprungen. Jetzt sucht das Modell auf ein Zehntel genau, und ein Test rechnet die Grenzen getrennt nach.
 - Die Jahre je Stufe waren fest, obwohl genau sie die erste offene Frage sind. Jetzt lassen sie sich auf der Seite ändern.
 
 ## Bekannte Schwächen
 - Das Ergebnis hängt daran, dass die Einheit jedes Jahr neu entscheiden darf und 2028 genug Absolventen findet.
 - Fallen schon 2028 mehr als 40 Prozent der Einstiegsarbeit weg, zählt der Blick auf 2031 doch schon für 2027.
 - Erwarten die beiden Lager schon für 2027 verschieden viel KI, können die besten Zahlen weit auseinanderliegen. Bei 2 und 13 Prozent sind es 90 und 59 Prozent statt zweimal 82.
-- Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch. Das passiert bei 5 bis 7 Prozent Wachstum oder schon bei 3 Prozent, wenn die Fluktuation um ein Zehntel steigt. Von 1.144 Kombinationen kostet ein Irrtum über 2031 in 171 mehr als 2 Millionen Euro, höchstens 7,7. Zwischen 5 und 9 Prozent Wachstum betrifft das 24 Prozent der Kombinationen, und die Branche erwartet für 2027 im Schnitt 7,2 Prozent.
+- Wenn 2027 fast so viele Absolventen fehlen wie heute, zählt 2031 doch. Das passiert bei 4,3 bis 5,2 Prozent Wachstum oder bei 3 Prozent, wenn die Fluktuation auf 107 bis 110 Prozent steigt. Dort gibt es zwei fast gleich gute Zahlen. Bei 4,5 Prozent Wachstum kostet ein Irrtum bis zu 5,5 Millionen Euro. Von 2.200 Kombinationen kostet er in 356 mehr als 2 Millionen Euro, höchstens 7,7.
 - Neue Absolventen arbeiten im Modell ab Januar voll mit. Fangen alle zur Jahresmitte an, sind es 149 statt 185. Der Regler dafür steht auf der Seite.
 - Es gibt manchmal zwei fast gleich gute Zahlen, die weit auseinanderliegen. Die Suche prüft deshalb erst grob den ganzen Bereich.
 - Die Gehälter sind Selbstauskünfte. Für Vice Presidents fehlen sie, dort ist der Wert zu niedrig.
